@@ -447,7 +447,7 @@ function tarotBlock(){const isToday=cur===TODAY,pulled=S.tarot[cur];
  else h+=`${cardSVG(dc.i,dc.rev)}<div style="text-align:center"><div style="font:italic 600 22px 'Crimson Pro';color:var(--accent)">${c[0]}${dc.rev?' · reversed':''}</div><div id="tmean">${LIVE.tm()}</div><p class="sub">Ask yourself: ${c[3]}</p><button class="btn alt sm" data-act="tarotJournal">Add to my journal</button>${isToday?` <button class="btn alt sm" data-act="another">Draw another card</button>`:''}</div><div class="help" style="text-align:center;margin-top:8px">For reflection and fun, not a prediction.</div>`;
  return h+'</div>'}
 function vToday(){const d=day(),dt=parse(cur),isT=cur===TODAY,hr=new Date().getHours(),g=hr<12?'Good morning':hr<18?'Good afternoon':'Good evening';
- return`<div class="row"><button class="iconbtn" aria-label="Previous day" data-act="shift" data-v="-1">‹</button><div class="sp" style="text-align:center"><h2 style="margin:0">${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2><div class="sub" style="margin:0">${isT?g+(S.about.name?', '+esc(S.about.name):''):'<a href="#" data-act="goToday">back to today</a>'}</div></div><button class="iconbtn" aria-label="Next day" data-act="shift" data-v="1">›</button></div>
+ return`${GD.banner()}<div class="row"><button class="iconbtn" aria-label="Previous day" data-act="shift" data-v="-1">‹</button><div class="sp" style="text-align:center"><h2 style="margin:0">${dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</h2><div class="sub" style="margin:0">${isT?g+(S.about.name?', '+esc(S.about.name):''):'<a href="#" data-act="goToday">back to today</a>'}</div></div><button class="iconbtn" aria-label="Next day" data-act="shift" data-v="1">›</button></div>
  ${vWidgets()}${prayStrip()}${moonStrip()}${examStrip()}${cancerCard()}${tarotBlock()}
  <h3>Top 3 for the day</h3><div class="card">${d.pri.map((p,i)=>`<div class="pri ${p.d?'d':''}"><input type="checkbox" data-k="@pri.${i}.d" data-rr ${p.d?'checked':''}>${inp('@pri.'+i+'.t',['The most important thing','Next one','And one more'][i])}</div>`).join('')}</div>
  <h3>Habits</h3><div class="card"><div class="chips" style="flex-wrap:wrap;overflow:visible">${S.habits.map((h,i)=>`<button class="chip ${d.hab[h]?'on':''}" data-act="habit" data-v="${esc(h)}">${esc(h)}</button>`).join('')}<button class="chip" data-act="addHabit">+ add</button></div></div>
@@ -626,15 +626,19 @@ const GD={cid:()=>{try{return localStorage.getItem(KEY+'.gdcid')||''}catch(e){re
   GD.pending=false;GD.msg('Backed up to Drive at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))},
  async pull(){const f=await GD.find(true);if(!f){GD.msg('No backup in Drive yet');return}const r=await GD.api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',null,true),o=await r.json();if(!(window.PlannerGlass?await PlannerGlass.confirm({title:'Replace this device’s data with the Drive backup?',description:'What is on this device now will be lost.',confirm:'Replace'}):confirm('Replace what is on this device with the Drive backup?')))return;S=Object.assign(DEF(),o);S.stage=[];save();$('sheet').innerHTML='';render()},
  sched(){if(!GD.on())return;GD.pending=true;if(!GD.timer)GD.timer=setTimeout(()=>{GD.timer=0;GD.sync()},300000)},
- async sync(){if(!GD.on()||!GD.pending)return;try{await GD.push(false)}catch(e){GD.msg('Waiting to back up. Open Settings and tap Back up now.')}}};
+ async sync(){if(!GD.on()||!GD.pending)return;try{await GD.push(false);GD.setNeed(false)}catch(e){GD.msg('Waiting to back up. Tap Reconnect on the Today tab or Back up now in Settings.');GD.setNeed(true)}},
+ need:false,
+ setNeed(v){if(GD.need===v)return;GD.need=v;if(tab==='today')render(1)},
+ banner(){return GD.on()&&GD.need?`<div class="card gl" style="display:flex;align-items:center;gap:10px"><div class="sp" style="font-size:14px">Drive backup is paused: your Google sign-in expired.</div><button class="btn sm" data-act="gdReconnect">Reconnect</button></div>`:''},
+ check(){if(!GD.on()||!navigator.onLine||(GD.tok&&Date.now()<GD.exp-60000))return;GD.auth(false).then(()=>{GD.setNeed(false);if(GD.pending)GD.sync()}).catch(()=>GD.setNeed(true))}};
 document.addEventListener('input',e=>{if(e.target.id==='gdcid')GD.load().catch(()=>{})});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)GD.sync()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)GD.sync();else GD.check()});setTimeout(()=>GD.check(),1500);
 const FX={plain:false,low:false,
  apply(){const m=S.fx||'auto';FX.plain=m==='plain'||(m==='auto'&&(FX.low||matchMedia('(prefers-reduced-motion: reduce)').matches));document.documentElement.classList.toggle('fx-plain',FX.plain)},
  probe(){if(!window.requestAnimationFrame||(S.fx&&S.fx!=='auto'))return;let n=0,t0=0;const ds_=[];const f=t=>{if(t0)ds_.push(t-t0);t0=t;if(document.hidden){return}if(++n<40)requestAnimationFrame(f);else{ds_.sort((a,b)=>a-b);const med=ds_[ds_.length>>1],was=FX.plain;FX.low=med>26;FX.apply();if(FX.plain!==was)render(1)}};setTimeout(()=>requestAnimationFrame(f),3000)}};
 const A={
  async gdConnect(){const v=($('gdcid')||{}).value;if(v&&v.trim())try{localStorage.setItem(KEY+'.gdcid',v.trim())}catch(e){}GD.msg('Connecting…');try{await GD.auth(true);localStorage.setItem(KEY+'.gdon','1');await GD.push(true);$('sheet').innerHTML=settings();GD.msg(GD.last)}catch(e){GD.msg('Could not connect: '+e.message)}},
- async gdBack(){GD.msg('Backing up…');try{await GD.push(true)}catch(e){GD.msg('Could not back up: '+e.message)}},
+ gdReconnect(){GD.msg('Reconnecting…');GD.auth(true).then(()=>GD.push(true)).then(()=>GD.setNeed(false)).catch(e=>GD.msg('Could not reconnect: '+e.message))},async gdBack(){GD.msg('Backing up…');try{await GD.push(true);GD.setNeed(false)}catch(e){GD.msg('Could not back up: '+e.message)}},
  async gdRestore(){GD.msg('Looking in Drive…');try{await GD.pull()}catch(e){GD.msg('Could not restore: '+e.message)}},
  gdOff(){try{localStorage.removeItem(KEY+'.gdon')}catch(e){}GD.tok=null;clearTimeout(GD.timer);$('sheet').innerHTML=settings()},
 
