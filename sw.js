@@ -1,4 +1,4 @@
-const V='bigplans-v11';
+const V='bigplans-v12';
 const CORE=['./','./index.html','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const OK_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -14,8 +14,25 @@ self.addEventListener('fetch',e=>{
 });
 
 // Push (empty payload from the worker): message chosen here by Riyadh time of day
+const MSGS={
+  1:[['Still up? 🌙','Close the shopping tabs. The cart will still be there tomorrow. Draw a card, then rest.']],
+  4:[['Fajr is near 🌙','Pray, then pull your daily card. Start the day centred.']],
+  8:[['Good morning Faisal ✨✨','Don’t forget to check me out before you start your day.']],
+  11:[['Dhuhr is near','Pause, pray, then pull a card for your afternoon. 🔮']],
+  14:[['Exam time 📚','2 to 6 is your study window. One focused block, phone away.']],
+  16:[['Maghrib is near','Pray first. Then ask the cards about tonight. 🔮']],
+  18:[['Isha is near, one more block 📚','Finish one more topic, then pray. Future you is already grateful.'],['You’re closer than you think 💪','Every page you study today is a point on exam day.']],
+  20:[['You’ve got this 💪','Big plans are built one tick at a time. Open me and tick one thing.']],
+  21:[['Money check 💸','Before you spend tonight: need it or want it? Sleep on it.']],
+  23:[['Pause before you pay 🌙','Late-night buys feel better at night than in the morning. Wait until tomorrow.']]
+};
+const DEFAULT=['Small steps count ✨','Open me for today’s plan, habits and cards.'];
+function pickMsg(now){
+  const h=Math.round(now/3600000+3)%24,day=Math.floor((now+3*3600000)/86400000),L=MSGS[h];
+  return L?L[day%L.length]:DEFAULT;
+}
 self.addEventListener('push',e=>{
-  const h=(new Date().getUTCHours()+3)%24,m=h<12?['Good morning','Plan your day: your top 3 and habits are waiting.']:h<18?['Afternoon check-in','Tick off your habits and prayers.']:['Evening','Close the day: journal a few lines.'];
+  const m=pickMsg(Date.now());
   e.waitUntil(self.registration.showNotification(m[0],{body:m[1],icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:'bigplans',data:{url:'./?tab=today'}}));
 });
 self.addEventListener('notificationclick',e=>{
