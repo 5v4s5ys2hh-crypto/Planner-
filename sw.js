@@ -1,4 +1,4 @@
-const V='bigplans-v12';
+const V='bigplans-v13';
 const CORE=['./','./index.html','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const OK_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
@@ -17,11 +17,15 @@ self.addEventListener('fetch',e=>{
 const MSGS={
   1:[['Still up? 🌙','Close the shopping tabs. The cart will still be there tomorrow. Draw a card, then rest.']],
   4:[['Fajr is near 🌙','Pray, then pull your daily card. Start the day centred.']],
+  6:[['How did you wake up? ☀️','Check in with yourself: rested, tired, or somewhere in between?']],
   8:[['Good morning Faisal ✨✨','Don’t forget to check me out before you start your day.']],
+  10:[['How are you feeling so far?','Mid-morning check-in: any tension to unclench? Take one slow breath.']],
   11:[['Dhuhr is near','Pause, pray, then pull a card for your afternoon. 🔮']],
+  13:[['Halfway through the day 💛','How’s your energy? Water, a snack, a stretch, then keep going.']],
   14:[['Exam time 📚','2 to 6 is your study window. One focused block, phone away.']],
   16:[['Maghrib is near','Pray first. Then ask the cards about tonight. 🔮']],
   18:[['Isha is near, one more block 📚','Finish one more topic, then pray. Future you is already grateful.'],['You’re closer than you think 💪','Every page you study today is a point on exam day.']],
+  19:[['How was your day, Faisal?','Good, rough or in between? Jot one line in your journal.']],
   20:[['You’ve got this 💪','Big plans are built one tick at a time. Open me and tick one thing.']],
   21:[['Money check 💸','Before you spend tonight: need it or want it? Sleep on it.']],
   23:[['Pause before you pay 🌙','Late-night buys feel better at night than in the morning. Wait until tomorrow.']]

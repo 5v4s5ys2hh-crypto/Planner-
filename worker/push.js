@@ -30,7 +30,7 @@ export default{
     return new Response('ok',{headers:c});
   },
   async scheduled(ev,env){
-    const hr=(new Date(ev.scheduledTime||Date.now()).getUTCHours()+3)%24,hrs=(env.SEND_HOURS||'1,4,8,11,14,16,18,20,21,23').split(',').map(x=>+x.trim());
+    const hr=(new Date(ev.scheduledTime||Date.now()).getUTCHours()+3)%24,hrs=(env.SEND_HOURS||'1,4,6,8,10,11,13,14,16,18,19,20,21,23').split(',').map(x=>+x.trim());
     if(!hrs.includes(hr))return;
     const l=await env.SUBS.list({prefix:'s:'});
     for(const k of l.keys){
