@@ -1,4 +1,4 @@
-const V='bigplans-v7';
+const V='bigplans-v8';
 const CORE=['./','./index.html','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const OK_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
