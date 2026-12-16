@@ -1,0 +1,28 @@
+/* Tailwind without preflight, so the planner's own styles stay as they are. The utilities are
+   unlayered: the planner's styles are unlayered too, and a layered rule always loses to them. */
+@layer theme, base;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+@source "./";
+
+/* The planner sets class="dark" on <html> whenever its theme resolves to dark (see applyTheme). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The page's colour scheme follows its theme. The glass reads it when no background colour
+   stands behind it (the planner paints its background as a gradient). */
+html{color-scheme:light}
+html.dark{color-scheme:dark}
+
+/* The part of Tailwind's reset the components rely on, for the glass hosts only. */
+@layer base{
+  :where(nav.glass,#glass-overlays) :where(button){border:0;background:transparent;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:none;line-height:inherit}
+  :where(nav.glass,#glass-overlays) :where(h1,h2,h3,p){margin:0}
+}
+/* The planner styles every h2 and a; inside the glass they take the glass's own type. */
+#glass-overlays :is(h2,h3){font-family:inherit;font-style:normal;letter-spacing:normal;color:inherit;margin:0}
+#glass-overlays a{color:inherit}
+
+/* The bottom tab bar holds the glass tabs instead of its own buttons. */
+nav.glass{display:flex;justify-content:center;background:none;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 8px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+nav.glass>*{pointer-events:auto;max-width:100%}
+nav.glass svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

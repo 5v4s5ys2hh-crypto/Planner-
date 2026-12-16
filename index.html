@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Big Plans">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="glass/dist/glass.css">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="theme-color" content="#0d0c10">
@@ -40,13 +41,13 @@ html{scroll-behavior:auto!important}
 #app[data-anim="1"] .wg button{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
 #app[data-anim="1"] .wg button:nth-child(2){animation-delay:.05s}#app[data-anim="1"] .wg button:nth-child(3){animation-delay:.1s}#app[data-anim="1"] .wg button:nth-child(4){animation-delay:.15s}
 @keyframes pop{from{opacity:0;transform:scale(.88) translateY(10px)}to{opacity:1;transform:none}}
-nav button.on svg{animation:navpop .4s cubic-bezier(.2,.9,.3,1.4)}
+nav:not(.glass) button.on svg{animation:navpop .4s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes navpop{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
 #app.swl>*{animation:swl .28s ease both}#app.swr>*{animation:swr .28s ease both}
 @keyframes swl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes swr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-button,.chip,.card,.menu button,input,textarea,select,.pill{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .25s,opacity .2s,color .2s}
-button:active,.card[data-act]:active,.menu button:active,.wg button:active{transform:scale(.95)}
+button:not(:is(nav.glass *,#glass-overlays *)),.chip,.card,.menu button,input,textarea,select,.pill{transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .25s,opacity .2s,color .2s}
+button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.menu button:active,.wg button:active{transform:scale(.95)}
 @media (min-width:768px){main{max-width:780px}nav{max-width:560px;margin-left:auto;margin-right:auto}body{font-size:17px}.wg{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -60,9 +61,9 @@ button:active,.card[data-act]:active,.menu button:active,.wg button:active{trans
 .iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px}
 main{padding:6px 16px calc(96px + env(safe-area-inset-bottom));max-width:640px;margin:auto}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;border:0;background:none;color:var(--muted);font:500 10px 'Fira Sans';letter-spacing:.08em;text-transform:uppercase;display:grid;gap:3px;justify-items:center;padding:6px 0;border-radius:12px}
-nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+nav:not(.glass) button{flex:1;border:0;background:none;color:var(--muted);font:500 10px 'Fira Sans';letter-spacing:.08em;text-transform:uppercase;display:grid;gap:3px;justify-items:center;padding:6px 0;border-radius:12px}
+nav:not(.glass) button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+nav:not(.glass) button.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 h2{font:italic 600 26px 'Crimson Pro',serif;color:var(--accent);margin:12px 0 4px}
 h3{font:italic 600 19px 'Crimson Pro',serif;color:var(--accent);margin:18px 0 6px}
 .lbl{font:500 10.5px 'Fira Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;display:block}
@@ -151,9 +152,9 @@ body::before{content:"";position:fixed;inset:-10% -20%;z-index:-1;pointer-events
 .checker{border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
 .iconbtn{width:42px;height:42px}
 nav{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:34px;padding:6px;background:var(--gl-fill);-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);border:1px solid var(--gl-edge2);box-shadow:inset 0 1px 0 var(--gl-edge),inset 0 -1px 0 var(--gl-edge2),0 14px 40px rgba(60,10,25,.28);max-width:612px;margin:0 auto}
-nav button{border-radius:28px;padding:7px 0}
-nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));color:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(122,37,51,.16)}
-[data-t=dark] nav button.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.35)}
+nav:not(.glass) button{border-radius:28px;padding:7px 0}
+nav:not(.glass) button.on{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));color:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(122,37,51,.16)}
+[data-t=dark] nav:not(.glass) button.on{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.35)}
 .chip{border-radius:999px}
 .chip.on,.btn{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));color:var(--on);border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px color-mix(in srgb,var(--accent) 38%,transparent)}
 [data-t=dark] .chip.on,[data-t=dark] .btn{color:#2a1017}
@@ -199,12 +200,12 @@ a{color:var(--ink);text-decoration-color:var(--hint);text-underline-offset:3px}
 [data-t=dark] .chip.on,[data-t=dark] .btn,[data-t=dark] .seg .on{color:var(--on)}
 .btn.alt{background:var(--gl-fill);color:var(--ink);border:1px solid var(--gl-edge2);box-shadow:inset 0 1px 0 var(--gl-edge)}
 .seg{border:1px solid var(--gl-edge2)}
-nav button{position:relative}
-nav button.on{color:var(--ink);background:var(--gl-fill);box-shadow:inset 0 1px 0 var(--gl-edge),inset 0 0 0 1px var(--gl-edge2)}
-[data-t=dark] nav button.on{background:rgba(255,255,255,.09)}
-nav button.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--hint)}
-nav button svg{width:21px;height:21px}
-nav button{font-size:9.5px;letter-spacing:.05em}
+nav:not(.glass) button{position:relative}
+nav:not(.glass) button.on{color:var(--ink);background:var(--gl-fill);box-shadow:inset 0 1px 0 var(--gl-edge),inset 0 0 0 1px var(--gl-edge2)}
+[data-t=dark] nav:not(.glass) button.on{background:rgba(255,255,255,.09)}
+nav:not(.glass) button.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--hint)}
+nav:not(.glass) button svg{width:21px;height:21px}
+nav:not(.glass) button{font-size:9.5px;letter-spacing:.05em}
 input[type=checkbox]{border-color:var(--muted);border-width:1.5px;transition:background-color .25s,border-color .25s}
 input[type=checkbox]:checked{background:var(--hint);border-color:var(--hint)}
 input[type=checkbox]:checked::after{color:#fff}
@@ -269,8 +270,8 @@ input:focus,textarea:focus,select:focus{border-color:var(--hint);outline:0}
 /* motion */
 *{-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
-button,.chip,.card,.menu button,input,textarea,select,.pill{transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .35s,border-color .35s,box-shadow .35s,opacity .3s,color .3s}
-button:active,.card[data-act]:active,.menu button:active{transform:scale(.97)}
+button:not(:is(nav.glass *,#glass-overlays *)),.chip,.card,.menu button,input,textarea,select,.pill{transition:transform .3s cubic-bezier(.2,.8,.2,1),background-color .35s,border-color .35s,box-shadow .35s,opacity .3s,color .3s}
+button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.menu button:active{transform:scale(.97)}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 #app[data-anim="1"]>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 #app[data-anim="1"]>*:nth-child(2){animation-delay:.04s}#app[data-anim="1"]>*:nth-child(3){animation-delay:.08s}#app[data-anim="1"]>*:nth-child(4){animation-delay:.12s}#app[data-anim="1"]>*:nth-child(5){animation-delay:.16s}#app[data-anim="1"]>*:nth-child(6){animation-delay:.2s}#app[data-anim="1"]>*:nth-child(n+7){animation-delay:.24s}
@@ -411,7 +412,7 @@ function parseSMS(raw){const t=nd(raw);let m,amt=null;
 // ===================== VIEWS =====================
 const AR={Today:'اليوم',Planner:'المخطط',Sky:'السماء',Content:'المحتوى',Money:'المال',Exam:'الاختبار'};
 const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],['plan','Planner','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'],['sky','Sky','<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>'],['content','Content','<path d="M6 3h12v18l-6-4-6 4z"/>'],['exam','Exam','<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5M22 9v6"/>'],['money','Money','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1.2-2 2.5-2s2.5.8 2.5 2-1 1.7-2.5 2-2.5.8-2.5 2 1.2 2 2.5 2 2.5-.8 2.5-2"/>']];
-function renderNav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${S.rtl?AR[t[1]]:t[1]}</button>`).join('')}
+function renderNav(){const G=window.PlannerGlass,n=document.getElementById('nav');if(G){G.nav(n,TABS.map(t=>({value:t[0],label:S.rtl?AR[t[1]]:t[1],icon:t[2]})),tab,v=>A.tab(v));return}n.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${S.rtl?AR[t[1]]:t[1]}</button>`).join('')}
 function moonStrip(){const m=moonInfo(Date.now()),rn=retroNow().filter(x=>x.r);
  return`<div class="card gold hero"><div class="row"><div>${moonSVG(m.f,74)}</div><div class="sp"><div class="lbl" style="margin:0">Moon</div><div style="font:italic 600 21px 'Crimson Pro'">${m.name}</div><div class="sub" style="margin:0">${Math.round(m.ill*100)}% lit</div></div></div><div style="margin-top:10px">${rn.length?rn.map(x=>`<span class="pill r">${PL[x.p][0]} ℞ until ${x.end?fmt(x.end):'—'}</span>`).join(''):'<span class="pill">No planets retrograde</span>'}</div>${rn.some(x=>x.p==='mercury')?'<div class="sub" style="margin:8px 0 0">Mercury retrograde: double-check messages, plans and tech. Go a little slower.</div>':''}</div>`}
 function tarotBlock(){const isToday=cur===TODAY,pulled=S.tarot[cur];
@@ -557,12 +558,12 @@ function cancerCard(){const ms=parse(cur).getTime()+12*36e5,mo=moonInfo(ms),h=k=
  return`<div class="card cn">${bg}<div class="row cl" style="--i:0"><div class="sp"><div class="lbl" style="margin:0"><span class="cglyph">♋︎</span> Cancer · ${cur===TODAY?'today':fmt(+parse(cur))}</div><b style="font:400 24px 'Crimson Pro',serif">${pk(CAN.word,'w')}</b></div><span class="pill">${mo.name}</span></div><p class="cl" style="--i:1;margin:8px 0 0">${CAN.open[mo.name]}</p>${row('Love &amp; people',pk(CAN.love,'l'),2)}${row('Work',pk(CAN.work,'k'),3)}${row('Take care',pk(CAN.self,'s'),4)}${merc?'<div class="sub cl" style="--i:5;margin:10px 0 0">Mercury is retrograde: re-read messages before you send them.</div>':''}<div class="help cl" style="--i:6;margin:10px 0 24px">Made on your phone from the Moon and planets (the Moon rules Cancer). For reflection and fun.</div></div>`}
 
 const app=document.getElementById('app');
-function applyTheme(){document.documentElement.dataset.t=S.theme;document.documentElement.dir=S.rtl?'rtl':'ltr';document.getElementById('ttl').firstChild.nodeValue=S.rtl?'خطط كبيرة':'Big Plans'}
+function applyTheme(){document.documentElement.dataset.t=S.theme;document.documentElement.classList.toggle('dark',S.theme==='dark'||S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dir=S.rtl?'rtl':'ltr';document.getElementById('ttl').firstChild.nodeValue=S.rtl?'خطط كبيرة':'Big Plans'}
 function render(keep){const y=window.scrollY;applyTheme();renderNav();app.innerHTML=tab==='today'?vToday():tab==='plan'?vPlan():tab==='sky'?vSky():tab==='content'?vContent():tab==='exam'?vExam():vMoney();app.dataset.anim=keep?'0':'1';if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
 function resize(file,cb,max){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,(max||520)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.src=r.result};r.readAsDataURL(file)}
 const $=id=>document.getElementById(id);
 const GD={cid:()=>{try{return localStorage.getItem(KEY+'.gdcid')||''}catch(e){return''}},on:()=>{try{return localStorage.getItem(KEY+'.gdon')==='1'}catch(e){return false}},tok:null,exp:0,timer:null,pending:false,last:'',
- msg(t){GD.last=t;const e=$('gdmsg');if(e)e.textContent=t},
+ msg(t){GD.last=t;if(window.PlannerGlass&&!/…$/.test(t))PlannerGlass.toast(t,/^Could not/.test(t)?'error':/^Backed up/.test(t)?'success':'info');const e=$('gdmsg');if(e)e.textContent=t},
  load(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('You look offline'));document.head.appendChild(s)})},
  auth(interactive){if(GD.tok&&Date.now()<GD.exp-60000)return Promise.resolve(GD.tok);if(!GD.cid())return Promise.reject(new Error('Add your Google Client ID first'));
   if(!(window.google&&google.accounts&&google.accounts.oauth2))return GD.load().then(()=>GD.auth(interactive));
@@ -573,7 +574,7 @@ const GD={cid:()=>{try{return localStorage.getItem(KEY+'.gdcid')||''}catch(e){re
   if(f)await GD.api('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body},i);
   else{const b='pl'+Date.now(),n='\r\n',mp='--'+b+n+'Content-Type: application/json'+n+n+JSON.stringify({name:'planner-backup.json',parents:['appDataFolder']})+n+'--'+b+n+'Content-Type: application/json'+n+n+body+n+'--'+b+'--';await GD.api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp},i)}
   GD.pending=false;GD.msg('Backed up to Drive at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))},
- async pull(){const f=await GD.find(true);if(!f){GD.msg('No backup in Drive yet');return}const r=await GD.api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',null,true),o=await r.json();if(!confirm('Replace what is on this device with the Drive backup?'))return;S=Object.assign(DEF(),o);S.stage=[];save();$('sheet').innerHTML='';render()},
+ async pull(){const f=await GD.find(true);if(!f){GD.msg('No backup in Drive yet');return}const r=await GD.api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',null,true),o=await r.json();if(!(window.PlannerGlass?await PlannerGlass.confirm({title:'Replace this device’s data with the Drive backup?',description:'What is on this device now will be lost.',confirm:'Replace'}):confirm('Replace what is on this device with the Drive backup?')))return;S=Object.assign(DEF(),o);S.stage=[];save();$('sheet').innerHTML='';render()},
  sched(){if(!GD.on())return;GD.pending=true;clearTimeout(GD.timer);GD.timer=setTimeout(GD.sync,15000)},
  async sync(){if(!GD.on()||!GD.pending)return;try{await GD.push(false)}catch(e){GD.msg('Waiting to back up. Open Settings and tap Back up now.')}}};
 document.addEventListener('input',e=>{if(e.target.id==='gdcid')GD.load().catch(()=>{})});
@@ -625,6 +626,8 @@ document.addEventListener('touchstart',e=>{if(!ok(e)||e.touches.length!==1)retur
 document.addEventListener('touchend',e=>{if(!t0||!ok(e)){t0=0;return}const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;t0=0;if(Math.abs(dx)<70||Math.abs(dy)>45||dt>600)return;const dir=dx<0?1:-1;if(S.rtl)return;const d=parse(cur);d.setDate(d.getDate()+dir);cur=ds(d);render(1);app.className=dir>0?'swl':'swr';setTimeout(()=>{app.className=''},320)},{passive:true})})();
 render();
 </script>
+<script>addEventListener('glass:ready',()=>renderNav());matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())</script>
+<script src="glass/dist/glass.js" defer></script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
