@@ -6,6 +6,12 @@
 <title>Little Book of Big Plans — 2027 Planner</title>
 <meta name="claude:search" content="A phone-first personal planner and journal for 2027 in minimal liquid glass with light and dark themes. It shows today's moon phase and which planets are in retrograde, a daily tarot card, daily priorities, goals, vision pages, a content and saved-ideas section, and a simple money tracker that reads pasted bank messages. Also known as a digital bullet journal or life planner.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Big Plans">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="theme-color" content="#0d0c10">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&family=Fira+Sans:wght@400;500;600&display=swap">
 <style>
@@ -554,5 +560,6 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.img){const 
 document.addEventListener('keydown',e=>{if(e.target.dataset.qq!==undefined&&e.key==='Enter'){render(1)}});
 render();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
