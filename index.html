@@ -316,7 +316,7 @@ const DEF=()=>({theme:'dark',exam:{name:'',date:'',reg:'',centre:'',score:'',res
 let S=DEF();try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(DEF(),o)}catch(e){}
 if(!S.exam)S.exam=DEF().exam;if(!S.exam.subjects)S.exam.subjects=[];
 S.stage=[];
-function save(){try{const c=Object.assign({},S);delete c.stage;localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}}
+function save(){try{const c=Object.assign({},S);delete c.stage;localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}try{GD.sched()}catch(e){}}
 const pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const TODAY=ds(new Date());let cur=TODAY,tab='today',plan=null,csub='saved',cfold='All',mon=TODAY.slice(0,7),showAdd=false,showCsv=false,q='';
 function day(d){d=d||cur;if(!S.days[d])S.days[d]=BLANK_DAY();const x=S.days[d];if(!x.feel)x.feel=[];if(!x.pray)x.pray={};return x}
@@ -481,6 +481,7 @@ function settings(){const j=JSON.stringify(Object.assign({},S,{stage:undefined})
  <span class="lbl">theme</span><div class="seg">${['auto','light','dark'].map(t=>`<button class="${S.theme===t?'on':''}" data-act="theme" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
  <span class="lbl">layout</span><div class="seg"><button class="${!S.rtl?'on':''}" data-act="rtl" data-v="0">English · LTR</button><button class="${S.rtl?'on':''}" data-act="rtl" data-v="1">عربي · RTL</button></div>
  <span class="lbl">tarot</span><div class="seg"><button class="${!S.rev?'on':''}" data-act="rev" data-v="0">Upright only</button><button class="${S.rev?'on':''}" data-act="rev" data-v="1">Include reversed</button></div>
+ <span class="lbl">Google Drive sync</span>${GD.on()?`<div class="help" id="gdmsg">${GD.last||'Connected. Changes back up to your Drive a few seconds after you make them.'}</div><button class="btn sm" data-act="gdBack" style="margin:8px 8px 0 0">Back up now</button><button class="btn alt sm" data-act="gdRestore" style="margin-top:8px">Restore from Drive</button><button class="btn alt sm" data-act="gdOff" style="margin:8px 0 0 8px">Disconnect</button>`:`<div class="help">Keeps a private backup in your own Google Drive that only this planner can see. You need a free Google Client ID (steps in the chat).</div><input type="text" id="gdcid" placeholder="Google Client ID" value="${esc(GD.cid())}" style="margin-top:8px"><button class="btn sm" data-act="gdConnect" style="margin-top:8px">Connect Google Drive</button><div class="help" id="gdmsg">${GD.last||''}</div>`}
  <span class="lbl">backup</span><div class="help">Your data lives only on this device. Copy a backup now and then.</div><textarea readonly rows="3" onclick="this.select()">${esc(j)}</textarea><button class="btn sm" data-act="copy" data-v="json" style="margin:8px 0">Copy backup</button><textarea id="imp" rows="3" placeholder="Paste a backup here to restore"></textarea><button class="btn alt sm" data-act="import" style="margin-top:8px">Restore backup</button></div></div>`}
 
 // ===================== ENGINE =====================
@@ -560,7 +561,26 @@ function applyTheme(){document.documentElement.dataset.t=S.theme;document.docume
 function render(keep){const y=window.scrollY;applyTheme();renderNav();app.innerHTML=tab==='today'?vToday():tab==='plan'?vPlan():tab==='sky'?vSky():tab==='content'?vContent():tab==='exam'?vExam():vMoney();app.dataset.anim=keep?'0':'1';if(keep)window.scrollTo(0,y);else window.scrollTo(0,0)}
 function resize(file,cb,max){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,(max||520)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6))};im.src=r.result};r.readAsDataURL(file)}
 const $=id=>document.getElementById(id);
+const GD={cid:()=>{try{return localStorage.getItem(KEY+'.gdcid')||''}catch(e){return''}},on:()=>{try{return localStorage.getItem(KEY+'.gdon')==='1'}catch(e){return false}},tok:null,exp:0,timer:null,pending:false,last:'',
+ msg(t){GD.last=t;const e=$('gdmsg');if(e)e.textContent=t},
+ load(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('You look offline'));document.head.appendChild(s)})},
+ async auth(interactive){if(GD.tok&&Date.now()<GD.exp-60000)return GD.tok;if(!GD.cid())throw new Error('Add your Google Client ID first');await GD.load();return new Promise((res,rej)=>{const c=google.accounts.oauth2.initTokenClient({client_id:GD.cid(),scope:'https://www.googleapis.com/auth/drive.appdata',prompt:interactive?'':'none',callback:r=>{if(r.access_token){GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;res(GD.tok)}else rej(new Error(r.error||'Sign-in was not completed'))},error_callback:e=>rej(new Error(e&&e.type?e.type:'Sign-in was blocked'))});c.requestAccessToken()})},
+ async api(url,opt,interactive){const t=await GD.auth(interactive);const r=await fetch(url,Object.assign({},opt||{},{headers:Object.assign({Authorization:'Bearer '+t},(opt&&opt.headers)||{})}));if(!r.ok)throw new Error('Drive said '+r.status);return r},
+ async find(i){const r=await GD.api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+encodeURIComponent("name='planner-backup.json'")+'&fields=files(id,modifiedTime)',null,i);const j=await r.json();return(j.files&&j.files[0])||null},
+ async push(i){const body=JSON.stringify(Object.assign({},S,{stage:undefined})),f=await GD.find(i);
+  if(f)await GD.api('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body},i);
+  else{const b='pl'+Date.now(),n='\r\n',mp='--'+b+n+'Content-Type: application/json'+n+n+JSON.stringify({name:'planner-backup.json',parents:['appDataFolder']})+n+'--'+b+n+'Content-Type: application/json'+n+n+body+n+'--'+b+'--';await GD.api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:mp},i)}
+  GD.pending=false;GD.msg('Backed up to Drive at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))},
+ async pull(){const f=await GD.find(true);if(!f){GD.msg('No backup in Drive yet');return}const r=await GD.api('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media',null,true),o=await r.json();if(!confirm('Replace what is on this device with the Drive backup?'))return;S=Object.assign(DEF(),o);S.stage=[];save();$('sheet').innerHTML='';render()},
+ sched(){if(!GD.on())return;GD.pending=true;clearTimeout(GD.timer);GD.timer=setTimeout(GD.sync,15000)},
+ async sync(){if(!GD.on()||!GD.pending)return;try{await GD.push(false)}catch(e){GD.msg('Waiting to back up. Open Settings and tap Back up now.')}}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)GD.sync()});
 const A={
+ async gdConnect(){const v=($('gdcid')||{}).value;if(v&&v.trim())try{localStorage.setItem(KEY+'.gdcid',v.trim())}catch(e){}GD.msg('Connecting…');try{await GD.auth(true);localStorage.setItem(KEY+'.gdon','1');await GD.push(true);$('sheet').innerHTML=settings();GD.msg(GD.last)}catch(e){GD.msg('Could not connect: '+e.message)}},
+ async gdBack(){GD.msg('Backing up…');try{await GD.push(true)}catch(e){GD.msg('Could not back up: '+e.message)}},
+ async gdRestore(){GD.msg('Looking in Drive…');try{await GD.pull()}catch(e){GD.msg('Could not restore: '+e.message)}},
+ gdOff(){try{localStorage.removeItem(KEY+'.gdon')}catch(e){}GD.tok=null;clearTimeout(GD.timer);$('sheet').innerHTML=settings()},
+
  tab(v){tab=v;plan=null;try{localStorage.setItem(KEY+'.tab',v)}catch(e){}render()},settings(){$('sheet').innerHTML=settings()},closeSheet(el,e){if(e.target===el||el.classList.contains('iconbtn'))$('sheet').innerHTML=''},
  theme(v){S.theme=v;save();applyTheme();$('sheet').innerHTML=settings()},rtl(v){S.rtl=v==='1';save();render(1);$('sheet').innerHTML=settings()},rev(v){S.rev=v==='1';save();render(1);$('sheet').innerHTML=settings()},
  shift(v){const d=parse(cur);d.setDate(d.getDate()+ +v);cur=ds(d);render(1)},goToday(){cur=TODAY;render()},openDay(v){cur=v;tab='today';plan=null;render()},
