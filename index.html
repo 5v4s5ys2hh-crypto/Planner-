@@ -63,7 +63,7 @@ button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.me
 @media (prefers-reduced-motion:reduce){*,*::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .sk{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,var(--line),transparent,var(--line));background-size:200% 100%;animation:shim 1.4s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
-nav[hidden]{display:none!important}</style>
+nav[hidden]{display:none!important}#pnurl,#gdcid{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.05)}.sheet>div{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}</style>
 </head>
 <body>
 <style>
@@ -637,7 +637,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)GD.sync();e
 const PN={KEYPUB:'BI9fWBLNObjTrL-giN7Re8zVxLg6DDUHq_h3L9YUWxKgWC5Re65SLknEhLGwC4btPYnnFYOnej7Di-ro6WcTFTI',url:()=>{try{return localStorage.getItem(KEY+'.pushurl')||''}catch(e){return''}},
  on:()=>{try{return localStorage.getItem(KEY+'.pushon')==='1'}catch(e){return false}},
  ok:()=>('serviceWorker' in navigator)&&('PushManager' in window)&&('Notification' in window),
- msg(t){const e=$('pnmsg');if(e)e.textContent=t},
+ msg(t){const e=$('pnmsg');if(e)e.textContent=t;try{if(window.PlannerGlass&&!FX.plain&&!/…$/.test(t))PlannerGlass.toast(t,/^Could not|^Paste|^Open|^Notifications are not/.test(t)?'error':/are on/.test(t)?'success':'info')}catch(x){}},
  u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))},
  enable(){const v=($('pnurl')||{}).value;if(v&&v.trim())try{localStorage.setItem(KEY+'.pushurl',v.trim().replace(/\/+$/,''))}catch(e){}
   const url=PN.url();if(!url){PN.msg('Paste your Worker address first.');return}
