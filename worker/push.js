@@ -1,0 +1,39 @@
+// Big Plans push worker (Cloudflare). Stores push subscriptions in KV and sends
+// EMPTY pushes (no payload, no personal data) at the cron times. The planner's
+// service worker decides what the notification says. Secrets: VAPID_PRIVATE_JWK,
+// VAPID_PUBLIC (base64url), VAPID_SUBJECT (mailto:...), ALLOW_ORIGIN.
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const enc=s=>new TextEncoder().encode(s);
+async function jwt(env,aud){
+  const key=await crypto.subtle.importKey('jwk',JSON.parse(env.VAPID_PRIVATE_JWK),{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+  const h=b64u(enc(JSON.stringify({typ:'JWT',alg:'ES256'}))),
+        p=b64u(enc(JSON.stringify({aud,exp:Math.floor(Date.now()/1000)+12*3600,sub:env.VAPID_SUBJECT||'mailto:nobody@example.com'}))),
+        sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key,enc(h+'.'+p));
+  return h+'.'+p+'.'+b64u(sig);
+}
+async function sendOne(env,sub){
+  const aud=new URL(sub.endpoint).origin;
+  return fetch(sub.endpoint,{method:'POST',headers:{Authorization:'vapid t='+await jwt(env,aud)+', k='+env.VAPID_PUBLIC,TTL:'3600',Urgency:'normal','Content-Length':'0'}});
+}
+const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'content-type'});
+const idOf=async e=>b64u(await crypto.subtle.digest('SHA-256',enc(e))).slice(0,32);
+export default{
+  async fetch(req,env){
+    const c=cors(env);
+    if(req.method==='OPTIONS')return new Response(null,{headers:c});
+    if(req.method!=='POST')return new Response('Big Plans push worker',{headers:c});
+    const path=new URL(req.url).pathname;let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
+    if(!b||!b.endpoint||!/^https:\/\//.test(b.endpoint))return new Response('bad subscription',{status:400,headers:c});
+    const id='s:'+await idOf(b.endpoint);
+    if(path==='/unsubscribe'){await env.SUBS.delete(id);return new Response('ok',{headers:c})}
+    await env.SUBS.put(id,JSON.stringify({endpoint:b.endpoint}));
+    return new Response('ok',{headers:c});
+  },
+  async scheduled(ev,env){
+    const l=await env.SUBS.list({prefix:'s:'});
+    for(const k of l.keys){
+      const sub=JSON.parse(await env.SUBS.get(k.name)||'null');if(!sub)continue;
+      try{const r=await sendOne(env,sub);if(r.status===404||r.status===410)await env.SUBS.delete(k.name)}catch(e){}
+    }
+  }
+};
