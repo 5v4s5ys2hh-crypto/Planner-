@@ -28,12 +28,18 @@ export default{
       if(req.method==='PUT'){const t=await req.text();if(t.length>8000)return new Response('too big',{status:413,headers:c});try{JSON.parse(t)}catch(e){return new Response('bad json',{status:400,headers:c})}await env.SUBS.put(k,t,{expirationTtl:2592000});return new Response('ok',{headers:c})}
       if(req.method==='GET'){const t=await env.SUBS.get(k);return new Response(t||'{}',{headers:{...c,'content-type':'application/json','cache-control':'no-store'}})}
     }
-    const im=path.match(/^\/inbox\/([A-Za-z0-9_-]{24,64})(\/ack)?$/);
+    const cm=path.match(/^\/content\/([A-Za-z0-9_-]{24,64})$/);
+    if(cm){
+      const k='c:'+cm[1];
+      if(req.method==='PUT'){const t=await req.text();if(t.length>250000)return new Response('too big',{status:413,headers:c});try{JSON.parse(t)}catch(e){return new Response('bad json',{status:400,headers:c})}await env.SUBS.put(k,t);return new Response('ok',{headers:c})}
+      if(req.method==='GET'){const t=await env.SUBS.get(k);return new Response(t||'',{headers:{...c,'content-type':'application/json','cache-control':'no-store'}})}
+    }
+    const im=path.match(/^\/(inbox|jinbox)\/([A-Za-z0-9_-]{24,64})(\/ack)?$/);
     if(im){
-      const pre='i:'+im[1]+':',jh={...c,'content-type':'application/json','cache-control':'no-store'};
+      const pre=(im[1]==='jinbox'?'j:':'i:')+im[2]+':',jh={...c,'content-type':'application/json','cache-control':'no-store'};
       if(req.method==='GET'){const l=await env.SUBS.list({prefix:pre,limit:50}),out=[];for(const k of l.keys)out.push({k:k.name,t:await env.SUBS.get(k.name)});return new Response(JSON.stringify(out),{headers:jh})}
-      if(req.method==='POST'&&!im[2]){const t=(await req.text()).slice(0,2000);if(!t.trim())return new Response('empty',{status:400,headers:c});const l=await env.SUBS.list({prefix:pre,limit:100});if(l.keys.length>=100)return new Response('full',{status:429,headers:c});await env.SUBS.put(pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,{expirationTtl:1209600});return new Response('ok',{headers:c})}
-      if(req.method==='POST'&&im[2]){let a;try{a=JSON.parse(await req.text())}catch(e){return new Response('bad json',{status:400,headers:c})}if(Array.isArray(a))for(const k of a.slice(0,50))if(typeof k==='string'&&k.startsWith(pre))await env.SUBS.delete(k);return new Response('ok',{headers:c})}
+      if(req.method==='POST'&&!im[3]){const t=(await req.text()).slice(0,2000);if(!t.trim())return new Response('empty',{status:400,headers:c});const l=await env.SUBS.list({prefix:pre,limit:100});if(l.keys.length>=100)return new Response('full',{status:429,headers:c});await env.SUBS.put(pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,{expirationTtl:1209600});return new Response('ok',{headers:c})}
+      if(req.method==='POST'&&im[3]){let a;try{a=JSON.parse(await req.text())}catch(e){return new Response('bad json',{status:400,headers:c})}if(Array.isArray(a))for(const k of a.slice(0,50))if(typeof k==='string'&&k.startsWith(pre))await env.SUBS.delete(k);return new Response('ok',{headers:c})}
     }
     if(req.method!=='POST')return new Response('Big Plans push worker',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
     if(!b||!b.endpoint||!/^https:\/\//.test(b.endpoint))return new Response('bad subscription',{status:400,headers:c});
