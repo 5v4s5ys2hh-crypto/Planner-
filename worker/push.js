@@ -15,14 +15,20 @@ async function sendOne(env,sub){
   const aud=new URL(sub.endpoint).origin;
   return fetch(sub.endpoint,{method:'POST',headers:{Authorization:'vapid t='+await jwt(env,aud)+', k='+env.VAPID_PUBLIC,TTL:'3600',Urgency:'normal','Content-Length':'0'}});
 }
-const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'content-type'});
+const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,PUT,GET,OPTIONS','Access-Control-Allow-Headers':'content-type'});
 const idOf=async e=>b64u(await crypto.subtle.digest('SHA-256',enc(e))).slice(0,32);
 export default{
   async fetch(req,env){
     const c=cors(env);
     if(req.method==='OPTIONS')return new Response(null,{headers:c});
-    if(req.method!=='POST')return new Response('Big Plans push worker',{headers:c});
-    const path=new URL(req.url).pathname;let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
+    const path=new URL(req.url).pathname;
+    const m=path.match(/^\/snap\/([A-Za-z0-9_-]{24,64})$/);
+    if(m){
+      const k='n:'+m[1];
+      if(req.method==='PUT'){const t=await req.text();if(t.length>8000)return new Response('too big',{status:413,headers:c});try{JSON.parse(t)}catch(e){return new Response('bad json',{status:400,headers:c})}await env.SUBS.put(k,t,{expirationTtl:2592000});return new Response('ok',{headers:c})}
+      if(req.method==='GET'){const t=await env.SUBS.get(k);return new Response(t||'{}',{headers:{...c,'content-type':'application/json','cache-control':'no-store'}})}
+    }
+    if(req.method!=='POST')return new Response('Big Plans push worker',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
     if(!b||!b.endpoint||!/^https:\/\//.test(b.endpoint))return new Response('bad subscription',{status:400,headers:c});
     const id='s:'+await idOf(b.endpoint);
     if(path==='/unsubscribe'){await env.SUBS.delete(id);return new Response('ok',{headers:c})}
