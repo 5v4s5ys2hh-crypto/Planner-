@@ -23,6 +23,6 @@ html.dark{color-scheme:dark}
 #glass-overlays a{color:inherit}
 
 /* The bottom tab bar holds the glass tabs instead of its own buttons. */
-nav.glass{display:flex;justify-content:center;background:none;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 8px calc(8px + env(safe-area-inset-bottom));pointer-events:none}
+nav.glass{display:flex;justify-content:center;background:none;border-top:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left));pointer-events:none}
 nav.glass>*{pointer-events:auto;max-width:100%}
 nav.glass svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

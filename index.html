@@ -10,7 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Big Plans">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="glass/dist/glass.css">
+<link rel="stylesheet" href="glass/dist/glass.css" media="(min-width:0)" id="glasscss">
+<script>if(!(window.CSS&&CSS.registerProperty&&CSS.supports('color','color-mix(in oklab,red,red)')))document.getElementById('glasscss').media='not all'</script>
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <meta name="theme-color" content="#0d0c10">
@@ -191,7 +192,8 @@ body::before,[data-t=dark] body::before{background:var(--blobs)}
 .checker{display:none}
 /* The background lives in a real element: liquid glass can bend it (it cannot see ::before). */
 body::before{display:none}
-#backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--blobs),var(--base)}
+#backdrop{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:var(--blobs),var(--base)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--blobs:radial-gradient(42% 26% at 12% 10%,rgba(232,120,155,.55),transparent 70%),radial-gradient(38% 24% at 92% 28%,rgba(245,196,120,.50),transparent 70%),radial-gradient(46% 28% at 8% 64%,rgba(150,130,235,.42),transparent 70%),radial-gradient(40% 26% at 96% 88%,rgba(120,190,220,.42),transparent 70%)}
 [data-t=dark]{--blobs:radial-gradient(42% 26% at 12% 10%,rgba(200,70,120,.48),transparent 70%),radial-gradient(38% 24% at 92% 28%,rgba(210,150,70,.30),transparent 70%),radial-gradient(46% 28% at 8% 64%,rgba(110,80,220,.42),transparent 70%),radial-gradient(40% 26% at 96% 88%,rgba(50,130,170,.38),transparent 70%)}
 @media (prefers-color-scheme:dark){[data-t=auto]{--blobs:radial-gradient(42% 26% at 12% 10%,rgba(200,70,120,.48),transparent 70%),radial-gradient(38% 24% at 92% 28%,rgba(210,150,70,.30),transparent 70%),radial-gradient(46% 28% at 8% 64%,rgba(110,80,220,.42),transparent 70%),radial-gradient(40% 26% at 96% 88%,rgba(50,130,170,.38),transparent 70%)}}
@@ -636,7 +638,8 @@ document.addEventListener('touchend',e=>{if(!t0||!ok(e)){t0=0;return}const t=e.c
 render();
 </script>
 <script>addEventListener('glass:ready',()=>{renderNav();PlannerGlass.scan(app)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())</script>
-<script src="glass/dist/glass.js" defer></script>
+<script>/* Liquid glass needs Safari 16.4+ (iOS / iPadOS 16.4): older devices keep the plain planner. */
+if(window.CSS&&CSS.registerProperty&&CSS.supports('color','color-mix(in oklab,red,red)')){const s=document.createElement('script');s.src='glass/dist/glass.js';document.body.appendChild(s)}</script>
 <script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
