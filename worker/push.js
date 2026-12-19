@@ -28,6 +28,24 @@ export default{
       if(req.method==='PUT'){const t=await req.text();if(t.length>8000)return new Response('too big',{status:413,headers:c});try{JSON.parse(t)}catch(e){return new Response('bad json',{status:400,headers:c})}await env.SUBS.put(k,t,{expirationTtl:2592000});return new Response('ok',{headers:c})}
       if(req.method==='GET'){const t=await env.SUBS.get(k);return new Response(t||'{}',{headers:{...c,'content-type':'application/json','cache-control':'no-store'}})}
     }
+    const hm=path.match(/^\/hs\/([1-9]|1[0-2])$/);
+    if(hm&&req.method==='GET'){
+      const sg=hm[1],k='h:'+sg,jh={...c,'content-type':'application/json','cache-control':'no-store'};
+      const hit=await env.SUBS.get(k);if(hit)return new Response(hit,{headers:jh});
+      try{
+        const r=await fetch('https://www.horoscope.com/us/horoscopes/general/horoscope-general-daily-today.aspx?sign='+sg,{headers:{'user-agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148','accept':'text/html','accept-language':'en-US,en;q=0.9'},cf:{cacheTtl:0}});
+        if(!r.ok)throw new Error('http '+r.status);
+        const h=await r.text(),b=h.match(/class="main-horoscope"[^>]*>([\s\S]*?)<\/div>/i),p=b&&b[1].match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+        if(!p)throw new Error('no text');
+        const dec=t=>t.replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;|&rsquo;|&lsquo;/g,"'").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)).replace(/\s+/g,' ').trim();
+        let t=dec(p[1]),d='';const dm=t.match(/^([A-Z][a-z]{2,8}\.? \d{1,2}, \d{4})\s*[-\u2013\u2014]\s*/);
+        if(dm){d=dm[1];t=t.slice(dm[0].length)}
+        if(t.length<40)throw new Error('short');
+        const out=JSON.stringify({sign:+sg,date:d,text:t.slice(0,1200)});
+        await env.SUBS.put(k,out,{expirationTtl:10800});
+        return new Response(out,{headers:jh});
+      }catch(e){return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
+    }
     const cm=path.match(/^\/content\/([A-Za-z0-9_-]{24,64})$/);
     if(cm){
       const k='c:'+cm[1];
