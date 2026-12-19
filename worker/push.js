@@ -74,6 +74,10 @@ export default{
       if(!text)return new Response(JSON.stringify({error:'no ai',why:env.GEMINI_KEY||env.AI?why:['Add GEMINI_KEY or a Workers AI binding named AI']}),{status:503,headers:jh});
       return new Response(JSON.stringify({text,src,left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
     }
+    const sm=path.match(/^\/sched\/([A-Za-z0-9_-]{24,64})$/);
+    if(sm&&req.method==='PUT'){let a;try{a=JSON.parse((await req.text()).slice(0,20000))}catch(e){return new Response('bad json',{status:400,headers:c})}
+      if(!Array.isArray(a))return new Response('bad',{status:400,headers:c});const L=a.slice(0,300).map(x=>+(x&&x.t)).filter(t=>t>Date.now()-36e5&&t<Date.now()+40*864e5).sort((x,y)=>x-y);
+      await env.SUBS.put('r:'+sm[1],JSON.stringify(L),{expirationTtl:3456000});return new Response('ok',{headers:c})}
     const cm=path.match(/^\/content\/([A-Za-z0-9_-]{24,64})$/);
     if(cm){
       const k='c:'+cm[1];
@@ -87,16 +91,22 @@ export default{
       if(req.method==='POST'&&!im[3]){const t=(await req.text()).slice(0,2000);if(!t.trim())return new Response('empty',{status:400,headers:c});const l=await env.SUBS.list({prefix:pre,limit:100});if(l.keys.length>=100)return new Response('full',{status:429,headers:c});await env.SUBS.put(pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,{expirationTtl:1209600});return new Response('ok',{headers:c})}
       if(req.method==='POST'&&im[3]){let a;try{a=JSON.parse(await req.text())}catch(e){return new Response('bad json',{status:400,headers:c})}if(Array.isArray(a))for(const k of a.slice(0,50))if(typeof k==='string'&&k.startsWith(pre))await env.SUBS.delete(k);return new Response('ok',{headers:c})}
     }
-    if(req.method!=='POST')return new Response('Big Plans push worker',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
+    if(req.method!=='POST')return new Response('Big Plans push worker v2',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
     if(!b||!b.endpoint||!/^https:\/\//.test(b.endpoint))return new Response('bad subscription',{status:400,headers:c});
     const id='s:'+await idOf(b.endpoint);
     if(path==='/unsubscribe'){await env.SUBS.delete(id);return new Response('ok',{headers:c})}
     await env.SUBS.put(id,JSON.stringify({endpoint:b.endpoint}));
     return new Response('ok',{headers:c});
   },
+  // Runs on the cron trigger (best: every 5 minutes, "*/5 * * * *").
+  // Sends an empty push at the fixed hours (Riyadh) and at the reminder times the planner saved.
   async scheduled(ev,env){
-    const hr=(new Date(ev.scheduledTime||Date.now()).getUTCHours()+3)%24,hrs=(env.SEND_HOURS||'1,4,6,8,10,11,13,14,16,18,19,20,21,23').split(',').map(x=>+x.trim());
-    if(!hrs.includes(hr))return;
+    const now=ev.scheduledTime||Date.now(),dt=new Date(now),hr=(dt.getUTCHours()+3)%24,hrs=(env.SEND_HOURS||'1,4,6,8,10,11,13,14,16,18,19,20,21,23').split(',').map(x=>+x.trim());
+    let send=hrs.includes(hr)&&dt.getUTCMinutes()<5;
+    const last=Math.max(+(await env.SUBS.get('r:last')||0),now-70*6e4);await env.SUBS.put('r:last',String(now));
+    const rl=await env.SUBS.list({prefix:'r:'});
+    for(const k of rl.keys){if(k.name==='r:last'||send)continue;const L=JSON.parse(await env.SUBS.get(k.name)||'[]');if(L.some(t=>t>last&&t<=now+30000))send=true}
+    if(!send)return;
     const l=await env.SUBS.list({prefix:'s:'});
     for(const k of l.keys){
       const sub=JSON.parse(await env.SUBS.get(k.name)||'null');if(!sub)continue;
