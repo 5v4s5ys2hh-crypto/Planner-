@@ -17,6 +17,18 @@ async function sendOne(env,sub){
 }
 const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,PUT,GET,OPTIONS','Access-Control-Allow-Headers':'content-type'});
 const idOf=async e=>b64u(await crypto.subtle.digest('SHA-256',enc(e))).slice(0,32);
+
+// AI for the planner's tarot readings and coach. Gemini first (secret GEMINI_KEY), Cloudflare
+// Workers AI as the backup (binding AI). Prompts come from the planner; this only relays them,
+// with size limits and a daily cap per code (AI_DAILY, default 80).
+const GEM_MODELS=env=>[env.GEMINI_MODEL,'gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'].filter((x,i,a)=>x&&a.indexOf(x)===i);
+async function gemini(env,model,system,msgs,json,max){
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':env.GEMINI_KEY},
+    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:.8,maxOutputTokens:Math.max(max,1024)*2},json?{responseMimeType:'application/json'}:{})})});
+  if(!r.ok)throw new Error('gemini '+r.status);const j=await r.json(),p=(((j.candidates||[])[0]||{}).content||{}).parts||[];
+  const t=p.filter(x=>!x.thought).map(x=>x.text||'').join('').trim();if(!t)throw new Error('gemini empty');return t}
+async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
+  const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
 export default{
   async fetch(req,env){
     const c=cors(env);
@@ -45,6 +57,22 @@ export default{
         await env.SUBS.put(k,out,{expirationTtl:10800});
         return new Response(out,{headers:jh});
       }catch(e){return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
+    }
+    const am=path.match(/^\/ai\/([A-Za-z0-9_-]{24,64})$/);
+    if(am&&req.method==='POST'){
+      const jh={...c,'content-type':'application/json','cache-control':'no-store'};let b;
+      try{b=JSON.parse((await req.text()).slice(0,40000))}catch(e){return new Response('{"error":"bad json"}',{status:400,headers:jh})}
+      const system=String(b.system||'').slice(0,6000),max=Math.min(Math.max(+b.max||800,100),1500);
+      const msgs=(Array.isArray(b.messages)?b.messages:[]).slice(-12).map(m=>({role:m&&m.role==='assistant'?'assistant':'user',content:String((m&&m.content)||'').slice(0,6000)})).filter(m=>m.content);
+      if(!msgs.length)return new Response('{"error":"empty"}',{status:400,headers:jh});
+      const day=new Date(Date.now()+3*36e5).toISOString().slice(0,10),qk='q:'+am[1]+':'+day,n=+(await env.SUBS.get(qk)||0);
+      if(n>=(+env.AI_DAILY||80))return new Response('{"error":"daily limit"}',{status:429,headers:jh});
+      await env.SUBS.put(qk,String(n+1),{expirationTtl:172800});
+      let text='',src='',why=[];
+      if(env.GEMINI_KEY)for(const m of GEM_MODELS(env)){try{text=await gemini(env,m,system,msgs,!!b.json,max);src='gemini';break}catch(e){why.push(m+': '+e.message)}}
+      if(!text&&env.AI){try{text=await cfai(env,system,msgs,max);src='cloudflare'}catch(e){why.push('cloudflare: '+e.message)}}
+      if(!text)return new Response(JSON.stringify({error:'no ai',why:env.GEMINI_KEY||env.AI?why:['Add GEMINI_KEY or a Workers AI binding named AI']}),{status:503,headers:jh});
+      return new Response(JSON.stringify({text,src,left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
     }
     const cm=path.match(/^\/content\/([A-Za-z0-9_-]{24,64})$/);
     if(cm){
