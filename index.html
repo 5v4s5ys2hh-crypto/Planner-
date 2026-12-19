@@ -308,11 +308,14 @@ button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.me
    and long lists skip drawing the rows that are off screen. */
 .card .chip,.card .iconbtn,.card .tile,.card .seg,.card .pill,.card .card,.card button,.card details,.card .mo,.sheet .chip,.sheet .card,.sheet .iconbtn,.sheet button,.sheet .seg{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .card.li{content-visibility:auto;contain-intrinsic-size:auto 150px}
-#nav [data-slot=segmented-control-item]{padding-left:13px!important;padding-right:13px!important}#nav [data-slot=segmented-control-item] span.relative:not(.flex){display:none}#nav [role=radiogroup]{gap:2px!important}
+#nav [data-slot=segmented-control-item]{padding-left:12px!important;padding-right:12px!important}#nav [data-slot=segmented-control-item] span.relative:not(.flex){display:none}#nav [role=radiogroup]{gap:2px!important}
 .mfseg{overflow-x:auto;flex-wrap:nowrap}.mfseg button{white-space:nowrap}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px}.grid3 b{display:block;font:600 26px 'Crimson Pro',serif}.grid3 small{color:var(--muted);font-size:12px}
 .mfwall{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.mfwall button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--gold,var(--line));background:var(--gl-fill);color:var(--ink);font:inherit}.mfwall b{font:600 17px 'Crimson Pro',serif}.mfwall small{color:var(--muted)}
 .emo{display:flex;align-items:flex-end;gap:4px;height:64px}.emo div{flex:1;border-radius:4px}
+.mcal{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.mc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 4px;border-radius:12px;font-size:11px;position:relative}.mc b{font:600 13px 'Fira Sans',sans-serif}.mc small{color:var(--muted);font-size:10px}.mc i{font-style:normal;font-size:9px;font-weight:700;text-transform:uppercase;color:var(--accent)}.mc.ev{outline:1.5px solid var(--accent)}
+.mc.intend,.mkey .intend{background:rgba(150,130,235,.18)}.mc.act,.mkey .act{background:rgba(120,190,120,.16)}.mc.release,.mkey .release{background:rgba(245,196,120,.22)}.mc.rest,.mkey .rest{background:rgba(120,190,220,.16)}
+.mkey{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.mkey span{font:500 12px 'Fira Sans',sans-serif;padding:3px 9px;border-radius:99px}
 .txe{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
 .tstage{perspective:900px;cursor:pointer}.tstage.shuf .tcard{animation:tshuf .65s ease-in-out}.tstage.flipin .tcard{animation:tflip .75s cubic-bezier(.2,.8,.2,1)}.tstage.flipin .tcard.rev{animation-name:tfliprev}
 @keyframes tshuf{0%,100%{transform:none}20%{transform:translateX(-14px) rotate(-6deg)}40%{transform:translateX(12px) rotate(5deg)}60%{transform:translateX(-8px) rotate(-3deg)}80%{transform:translateX(5px) rotate(2deg)}}
@@ -766,10 +769,12 @@ document.addEventListener('touchstart',e=>{if(!ok(e)||e.touches.length!==1)retur
 document.addEventListener('touchend',e=>{if(!t0||!ok(e)){t0=0;return}const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0,dt=Date.now()-t0;t0=0;if(Math.abs(dx)<70||Math.abs(dy)>45||dt>600)return;const dir=dx<0?1:-1;if(S.rtl)return;const d=parse(cur);d.setDate(d.getDate()+dir);cur=ds(d);render(1);app.className=dir>0?'swl':'swr';setTimeout(()=>{app.className=''},320)},{passive:true})})();
 FX.apply();FX.probe();
 </script>
+<script src="js/astro.js"></script>
 <script src="js/safe.js"></script>
 <script src="js/tarot.js"></script>
 <script src="js/money.js"></script>
 <script src="js/manifest.js"></script>
+<script src="js/sky.js"></script>
 <script>render();setTimeout(()=>{try{PN.snapClear()}catch(e){}},4000)</script>
 <script>addEventListener('glass:ready',()=>{renderNav();if(!FX.plain)PlannerGlass.scan(app)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())</script>
 <script src="glass/dist/glass.js" defer></script>
