@@ -18,8 +18,8 @@ async function sendOne(env,sub){
 const cors=env=>({'Access-Control-Allow-Origin':env.ALLOW_ORIGIN||'*','Access-Control-Allow-Methods':'POST,PUT,GET,OPTIONS','Access-Control-Allow-Headers':'content-type'});
 const idOf=async e=>b64u(await crypto.subtle.digest('SHA-256',enc(e))).slice(0,32);
 
-// AI for the planner's tarot readings, coach and welcome line. The app can pick one (prefer: gemini, groq or
-// cloudflare); otherwise Gemini first (secret GEMINI_KEY), then Groq (secret GROQ_KEY), then Cloudflare Workers AI (binding AI). Prompts come from the planner; this only relays them,
+// AI for the planner's tarot readings, coach and welcome line. The app can pick one (prefer: gemini, groq, openrouter or
+// cloudflare); otherwise Gemini first (secret GEMINI_KEY), then Groq (secret GROQ_KEY), then OpenRouter free models (secret OPENROUTER_KEY), then Cloudflare Workers AI (binding AI). Prompts come from the planner; this only relays them,
 // with size limits and a daily cap per code (AI_DAILY, default 80).
 const GEM_MODELS=env=>[env.GEMINI_MODEL,'gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'].filter((x,i,a)=>x&&a.indexOf(x)===i);
 async function gemini(env,model,system,msgs,json,max){
@@ -34,7 +34,14 @@ async function groq(env,model,system,msgs,json,max){
   let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.GROQ_KEY},body:JSON.stringify(body)});
   if(r.status===400&&json){delete body.response_format;r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.GROQ_KEY},body:JSON.stringify(body)})}
   if(!r.ok)throw new Error('groq '+r.status);const j=await r.json();const t=String((((j.choices||[])[0]||{}).message||{}).content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('groq empty');return t}
-const READY=env=>[env.GEMINI_KEY&&'gemini',env.GROQ_KEY&&'groq',env.AI&&'cloudflare'].filter(Boolean);
+// OpenRouter (secret OPENROUTER_KEY). Free models only (ids ending in :free, or the openrouter/free router), so it never costs money.
+// OR_MODELS (comma list) can override the models without touching this code.
+const OR_MODELS=env=>String(env.OR_MODELS||'openrouter/free,meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-chat-v3-0324:free,google/gemma-3-27b-it:free').split(',').map(x=>x.trim()).filter(x=>x==='openrouter/free'||x.endsWith(':free'));
+async function openrouter(env,model,system,msgs,json,max){
+  const body={model,messages:[{role:'system',content:system},...msgs.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.content}))],max_tokens:Math.max(max,512)};
+  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.OPENROUTER_KEY,'X-Title':'Big Plans'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('openrouter '+r.status);const j=await r.json();const t=String((((j.choices||[])[0]||{}).message||{}).content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('openrouter empty');return t}
+const READY=env=>[env.GEMINI_KEY&&'gemini',env.GROQ_KEY&&'groq',env.OPENROUTER_KEY&&'openrouter',env.AI&&'cloudflare'].filter(Boolean);
 async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
   const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
 // ---- Cloud save (automatic, no sign-in) ----------------------------------------------------
@@ -108,13 +115,14 @@ export default{
       const day=new Date(Date.now()+3*36e5).toISOString().slice(0,10),qk='q:'+am[1]+':'+day,n=+(await env.SUBS.get(qk)||0);
       if(n>=(+env.AI_DAILY||80))return new Response('{"error":"daily limit"}',{status:429,headers:jh});
       await env.SUBS.put(qk,String(n+1),{expirationTtl:172800});
-      let text='',src='',why=[];const ready=READY(env),pref=['gemini','groq','cloudflare'].includes(b.prefer)?b.prefer:'';
-      const order=[pref,'gemini','groq','cloudflare'].filter((x,i,a)=>x&&a.indexOf(x)===i&&ready.includes(x));
+      let text='',src='',why=[];const ready=READY(env),pref=['gemini','groq','openrouter','cloudflare'].includes(b.prefer)?b.prefer:'';
+      const order=[pref,'gemini','groq','openrouter','cloudflare'].filter((x,i,a)=>x&&a.indexOf(x)===i&&ready.includes(x));
       for(const p of order){if(text)break;
         if(p==='gemini')for(const m of GEM_MODELS(env)){try{text=await gemini(env,m,system,msgs,!!b.json,max);src='gemini';break}catch(e){why.push(m+': '+e.message)}}
         if(p==='groq')for(const m of GROQ_MODELS(env)){try{text=await groq(env,m,system,msgs,!!b.json,max);src='groq';break}catch(e){why.push(m+': '+e.message)}}
+        if(p==='openrouter')for(const m of OR_MODELS(env)){try{text=await openrouter(env,m,system,msgs,!!b.json,max);src='openrouter';break}catch(e){why.push(m+': '+e.message)}}
         if(p==='cloudflare'){try{text=await cfai(env,system,msgs,max);src='cloudflare'}catch(e){why.push('cloudflare: '+e.message)}}}
-      if(!text)return new Response(JSON.stringify({error:'no ai',ready,why:ready.length?why:['Add GEMINI_KEY or GROQ_KEY, or a Workers AI binding named AI']}),{status:503,headers:jh});
+      if(!text)return new Response(JSON.stringify({error:'no ai',ready,why:ready.length?why:['Add GEMINI_KEY, GROQ_KEY or OPENROUTER_KEY, or a Workers AI binding named AI']}),{status:503,headers:jh});
       return new Response(JSON.stringify({text,src,ready,picked:pref||'auto',left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
     }
     const sm=path.match(/^\/sched\/([A-Za-z0-9_-]{24,64})$/);
