@@ -84,7 +84,7 @@ if (fam === "small") {
   tile(r1, "Money", "money");
   right.addSpacer(8);
   const r2 = right.addStack();
-  tile(r2, "Exam", "exam");
+  tile(r2, "Planner", "plan");
   r2.addSpacer(8);
   tile(r2, "Sky", "sky");
 }
