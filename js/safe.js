@@ -82,12 +82,12 @@ const SAFE={
  saveFailed:0,
  onSaveError(){if(Date.now()-SAFE.saveFailed<60000)return;SAFE.saveFailed=Date.now();SAFE.toast('This phone could not save your last change (storage is full). Remove some photos, then export a backup.','error');if(tab==='today')setTimeout(()=>render(1),50)},
 
- banners(){let h='';const st=SAFE.status();
+ banners(){let h=(typeof CS!=='undefined'?CS.banner():'');const st=SAFE.status();
   if(SAFE.saveFailed)h+=`<div class="card gl warn"><b>This phone is full.</b> Your last changes may not be saved on this phone. Remove a few photos (Content or Vision board), then tap Export a backup file in Settings.</div>`;
   if(GD.conflict)h+=`<div class="card gl warn"><b>${GD.conflict.other?'Another copy of your planner backed up to Drive.':'Your Drive backup has more in it than this phone.'}</b><div class="help" style="margin:4px 0 8px">Backups are paused so nothing gets overwritten. Merge keeps everything from both.</div><button class="btn sm" data-act="safeConflict" data-v="merge">Check and merge</button> <button class="btn alt sm" data-act="safeConflict" data-v="mine">Keep this phone’s version</button></div>`;
   const ex=S.lastExport||0;if(!SAFE.empty(S)&&Date.now()-ex>30*864e5)h+=`<div class="card gl"><div class="row"><div class="sp" style="font-size:14px">${ex?'It’s been a month since your last backup file.':'Save a backup file outside Google too, just in case.'}</div><button class="btn sm" data-act="safeExport">Export</button></div></div>`;
   return h+`<div class="bkst ${st.c}" data-act="settings">${st.t}</div>`},
- status(){if(!GD.on())return{c:'bad',t:'☁ Drive backup is off. Tap to set it up'};if(GD.conflict)return{c:'bad',t:'☁ Backup paused: check the message above'};if(GD.need)return{c:'bad',t:'☁ Backup paused: sign in again'};
+ status(){const cs=typeof CS!=='undefined'&&CS.status();if(cs)return cs;if(!GD.on())return{c:'bad',t:'☁ Drive backup is off. Tap to set it up'};if(GD.conflict)return{c:'bad',t:'☁ Backup paused: check the message above'};if(GD.need)return{c:'bad',t:'☁ Backup paused: sign in again'};
   const t=+SAFE.ls('gdlast')||0;if(!t)return{c:'mid',t:'☁ Not backed up yet'};return{c:Date.now()-t>864e5?'bad':'ok',t:'☁ Backed up '+SAFE.ago(t)}}
 };
 

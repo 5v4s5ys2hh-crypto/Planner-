@@ -37,9 +37,40 @@ async function groq(env,model,system,msgs,json,max){
 const READY=env=>[env.GEMINI_KEY&&'gemini',env.GROQ_KEY&&'groq',env.AI&&'cloudflare'].filter(Boolean);
 async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
   const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
+// ---- Cloud save (automatic, no sign-in) ----------------------------------------------------
+// PUT  /save/<code>?score=&dev=&seen=[&force=1]  saves the app's data (the code is 24 random hex from the app)
+// GET  /save/<code>                               latest copy   ->  {"meta":{...},"data":{...}}
+// GET  /save/<code>/days                          end-of-day copies kept for 31 days
+// GET  /save/<code>/day/YYYY-MM-DD                one of those copies
+// Never lets a copy with clearly less in it, or an older copy from another phone, overwrite the
+// cloud without the person agreeing (409). Uses the SUBS KV binding. One KV write per save.
+async function cloudSave(req,env,c){
+  const u=new URL(req.url),m=u.pathname.match(/^\/save\/([a-f0-9]{24})(?:\/(days|day\/(\d{4}-\d\d-\d\d)))?$/);if(!m)return null;
+  const jh={...c,'Access-Control-Allow-Methods':'GET,PUT,OPTIONS','content-type':'application/json','cache-control':'no-store'},J=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:jh});
+  if(req.method==='OPTIONS')return new Response(null,{headers:jh});
+  if(!env.SUBS)return J({error:'no storage'},503);
+  const k='save:'+m[1],q=u.searchParams;
+  if(req.method==='GET'){
+    if(m[2]==='days'){const l=await env.SUBS.list({prefix:k+':'});return J({days:l.keys.map(x=>Object.assign({day:x.name.slice(-10)},x.metadata||{})).sort((a,b)=>b.day.localeCompare(a.day))})}
+    const r=await env.SUBS.getWithMetadata(m[3]?k+':'+m[3]:k);if(r.value==null)return J({error:'none'},404);
+    return new Response('{"meta":'+JSON.stringify(r.metadata||{})+',"data":'+r.value+'}',{headers:jh})}
+  if(req.method==='PUT'){
+    const t=await req.text();if(t.length>20e6)return J({error:'too big'},413);try{JSON.parse(t)}catch(e){return J({error:'bad json'},400)}
+    const score=+q.get('score')||0,dev=String(q.get('dev')||'').slice(0,64),seen=+q.get('seen')||0,force=q.get('force')==='1';
+    const old=await env.SUBS.getWithMetadata(k,{type:'stream'}),om=old.metadata;try{if(old.value)await old.value.cancel()}catch(e){}
+    if(om&&!force){
+      if(om.dev&&om.dev!==dev&&om.at>seen)return J({error:'other',meta:om},409);
+      if(score<(om.score||0)-Math.max(3,Math.round((om.score||0)*.05)))return J({error:'less',meta:om},409)}
+    const at=Date.now(),day=new Date(at+3*36e5).toISOString().slice(0,10),meta={at,score,dev,day};
+    if(om&&om.day&&om.day!==day){const prev=await env.SUBS.get(k);if(prev)await env.SUBS.put(k+':'+om.day,prev,{metadata:om,expirationTtl:31*86400})}
+    await env.SUBS.put(k,t,{metadata:meta});
+    return J({ok:true,at})}
+  return J({error:'method'},405)}
+
 export default{
   async fetch(req,env){
     const c=cors(env);
+    {const sv=await cloudSave(req,env,c);if(sv)return sv}
     if(req.method==='OPTIONS')return new Response(null,{headers:c});
     const path=new URL(req.url).pathname;
     const m=path.match(/^\/snap\/([A-Za-z0-9_-]{24,64})$/);
