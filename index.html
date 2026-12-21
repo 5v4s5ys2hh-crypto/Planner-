@@ -64,7 +64,14 @@ button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.me
 @media (prefers-reduced-motion:reduce){*,*::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .sk{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,var(--line),transparent,var(--line));background-size:200% 100%;animation:shim 1.4s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
-nav[hidden]{display:none!important}#pnurl,#gdcid{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.05)}.sheet>div{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}</style>
+nav[hidden]{display:none!important}
+/* v39: easier to read and tap */
+.sheet>div{background-color:var(--bg)!important}
+.mstrip{display:grid!important;grid-template-columns:repeat(7,1fr);gap:6px}
+.ms{min-height:46px;font-size:11px}
+.chip{min-height:38px;padding:9px 13px}
+.chips .chip,.wg .chip{min-height:38px}
+#pnurl,#gdcid{border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.05)}.sheet>div{padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}</style>
 </head>
 <body>
 <style>
