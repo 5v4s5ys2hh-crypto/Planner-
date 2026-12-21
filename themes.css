@@ -115,3 +115,54 @@ html[data-design=glow] .wstep{border-radius:22px;box-shadow:0 10px 30px color-mi
 .wgo{width:100%;border:0;border-radius:999px;padding:15px;background:var(--accent);color:var(--on);font:600 16px 'Fira Sans';cursor:pointer}
 html[data-design=paper] .wgo,html[data-design=clean] .wgo{border-radius:10px}
 @media (min-width:768px){.whi{font-size:64px}.wmsg{font-size:26px}.wsq i{width:38px;height:38px}}
+
+/* ================= iPad: side menu + two columns ================= */
+#side{display:none}
+@media (min-width:1000px){
+ #nav,#navp{display:none!important}
+ #side{display:flex;flex-direction:column;gap:4px;position:fixed;top:0;bottom:0;left:0;width:240px;z-index:7;
+  padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 18px);
+  background:var(--gl-fill2,var(--gl-fill));border-right:1px solid var(--line);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+ #side .sbrand{display:flex;align-items:center;gap:10px;margin:0 6px 18px}
+ #side .sbrand img{width:40px;height:40px;border-radius:10px}
+ #side .sbrand b{display:block;font:400 22px/1 'Crimson Pro',serif;color:var(--accent)}
+ #side .sbrand small{font:500 9px 'Fira Sans';letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+ #side button{display:flex;align-items:center;gap:12px;border:0;background:none;color:var(--ink);font:500 15px 'Fira Sans';padding:11px 12px;border-radius:12px;text-align:start;cursor:pointer}
+ #side button svg{width:20px;height:20px;flex:none}
+ #side button.on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
+ #side .sset{margin-top:auto}
+ body{padding-left:240px}
+ .top{display:none!important}
+ main{padding-top:calc(env(safe-area-inset-top) + 20px)!important}
+ main{max-width:1060px!important;padding-left:28px!important;padding-right:28px!important;padding-bottom:40px!important}
+ #app[data-tab=today]{columns:2;column-gap:22px}
+ #app[data-tab=today]>*{break-inside:avoid}
+ #app[data-tab=today]>h3{break-after:avoid;margin-top:6px}
+  #app[data-tab=today]>:first-child,#app[data-tab=today]>.bkst,#app[data-tab=today]>.row,#app[data-tab=today]>.wg{column-span:all}
+ #app[data-tab=today]>.card{margin:0 0 16px;display:inline-block;width:100%}
+ #welcome{padding-left:280px}
+}
+@media (min-width:1000px) and (orientation:portrait){#app[data-tab=today]{columns:2}}
+/* Clean Desk: navy side menu like a desk planner */
+@media (min-width:1000px){
+ html[data-skin=desk] #side{background:#1d2945;border-right:0}
+ html[data-skin=desk] #side button{color:#c9d3ea}
+ html[data-skin=desk] #side button.on{background:#dceafd;color:#1d2945}
+ html[data-skin=desk] #side .sbrand b{color:#fff}html[data-skin=desk] #side .sbrand small{color:#8e9bbb}
+}
+/* iPad portrait 768–999: one wide column, bigger tap targets */
+@media (min-width:768px) and (max-width:999px){main{max-width:720px!important}}
+
+/* ================= Year in moods ================= */
+.ygrid .yy{font:400 30px/1 'Crimson Pro',serif;color:var(--accent)}
+.ywrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;align-items:center}
+.ym{font:500 10px 'Fira Sans';color:var(--muted);letter-spacing:.04em}
+.yr{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;min-width:0}
+.yr i{aspect-ratio:1;border-radius:2px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:block;cursor:pointer}
+.yr i.yx{background:none;cursor:default}
+@media (min-width:768px){.yr{gap:3px}.yr i{border-radius:3px}.ym{font-size:12px}}
+.yleg{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0 6px;font-size:12px;color:var(--muted)}
+.yleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ystats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;text-align:center}
+.ystats b{display:block;font:400 26px/1.1 'Crimson Pro',serif;color:var(--accent)}
+.ystats small{color:var(--muted);font-size:12px}
