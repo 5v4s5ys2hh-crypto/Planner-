@@ -1,8 +1,8 @@
-const V='bigplans-v34';
+const V='bigplans-v35';
 const CORE=['./','./index.html','./js/astro.js','./js/safe.js','./js/tarot.js','./js/money.js','./js/manifest.js','./js/sky.js','./js/coach.js','./js/chat.js','./js/chart.js','./js/vision.js','./js/themes.js','./js/welcome.js','./js/ipad.js','./js/aipick.js','./themes.css','./tarot-deck.js','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const OK_HOSTS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=='bigplans-sched').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('bigplans-')&&x!==V&&x!=='bigplans-sched').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET')return;
   const u=new URL(r.url);
