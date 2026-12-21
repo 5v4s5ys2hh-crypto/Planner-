@@ -39,7 +39,7 @@ const WL={shown:false,
  async ai(){const k='bp.wai.'+ds(new Date())+'.'+wPeriod();let t='';try{t=localStorage.getItem(k)||''}catch(e){}
   if(!t){if(typeof AIH==='undefined'||!PN.url()||navigator.onLine===false)return;const y=wYesterday();
    try{const j=await AIH.call('You write one warm, honest welcome line for a personal planner app. One sentence, max 22 words, no emojis, no quotes, no clichés like "you got this".',
-    [{role:'user',content:`Time of day: ${wPeriod()} (Riyadh). Yesterday's mood: ${y.mood?y.mood+'/5':'not logged'}${y.feel.length?', felt '+y.feel.join(', '):''}. Write the line.`}],{max:80,timeout:9000});
+    [{role:'user',content:`Time of day: ${wPeriod()} (Riyadh). Yesterday's mood: ${y.mood?y.mood+'/5':'not logged'}${y.feel.length?', felt '+y.feel.join(', '):''}. Write the line.`}],{max:80,timeout:9000,task:'welcome'});
     t=String(j.text||'').replace(/^["“]|["”]$/g,'').trim().slice(0,200);if(t)localStorage.setItem(k,t)}catch(e){return}}
   const m=$('wmsg');if(m&&t&&WL.shown)m.textContent=t}};
 Object.assign(A,{
