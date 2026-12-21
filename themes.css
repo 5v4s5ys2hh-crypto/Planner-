@@ -1,0 +1,49 @@
+/* v30 themes. html[data-skin] sits on top of the classic light/dark colours.
+   Sage Glow, Clean Desk and Becoming are light; Sunset Night is dark. */
+
+/* ---------- Sage Glow: soft sage, misty glow, frosted cards ---------- */
+html[data-skin=sage]{--bg:#e7eee4;--ink:#1f2b22;--muted:#66776a;--accent:#2d4733;--hint:#5f8a66;--on:#fff;
+ --gold:rgba(95,138,102,.16);--line:rgba(45,71,51,.12);--card:rgba(255,255,255,.55);--gl-fill:rgba(255,255,255,.5);--gl-fill2:rgba(255,255,255,.6);
+ --gl-edge:rgba(255,255,255,.95);--gl-edge2:rgba(255,255,255,.55);--gl-shadow:0 12px 32px rgba(45,80,55,.12),0 1px 3px rgba(45,80,55,.06);
+ --base:linear-gradient(175deg,#f2f6ef 0%,#dde8d8 55%,#c9dbc5 100%);
+ --blobs:radial-gradient(70% 34% at 50% 0%,rgba(255,255,255,.95),transparent 70%),radial-gradient(60% 40% at 15% 55%,rgba(160,200,160,.45),transparent 70%),radial-gradient(55% 35% at 95% 80%,rgba(120,170,130,.40),transparent 70%)}
+
+/* ---------- Clean Desk: crisp white, navy, light blue ---------- */
+html[data-skin=desk]{--bg:#f4f5f8;--ink:#1c2333;--muted:#6a7286;--accent:#1d2945;--hint:#4a8be6;--on:#fff;
+ --gold:rgba(74,139,230,.14);--line:rgba(28,35,51,.09);--card:#fff;--gl-fill:#fff;--gl-fill2:#fff;
+ --gl-edge:rgba(255,255,255,1);--gl-edge2:rgba(28,35,51,.06);--gl-shadow:0 6px 18px rgba(28,35,51,.06),0 1px 2px rgba(28,35,51,.05);
+ --base:linear-gradient(180deg,#f7f8fb 0%,#eef0f5 100%);
+ --blobs:radial-gradient(60% 26% at 80% 0%,rgba(180,210,250,.45),transparent 70%)}
+html[data-skin=desk] h1,html[data-skin=desk] h2,html[data-skin=desk] h3{font-family:'Fira Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;letter-spacing:-.02em}
+html[data-skin=desk] h2{font-size:26px}
+html[data-skin=desk] .card,html[data-skin=desk] details.card{border-radius:16px}
+html[data-skin=desk] .card::before,html[data-skin=desk] .menu button::before{opacity:0}
+html[data-skin=desk] .chip.on,html[data-skin=desk] .seg button.on{background:#dceafd!important;color:#1d2945!important}
+
+/* ---------- Becoming: dusty rose and wine, elegant serif ---------- */
+html[data-skin=becoming]{--bg:#f1dedd;--ink:#3b1220;--muted:#8b5d67;--accent:#6c1a2e;--hint:#a85a6c;--on:#fff8f6;
+ --gold:rgba(108,26,46,.12);--line:rgba(108,26,46,.14);--card:rgba(255,249,247,.62);--gl-fill:rgba(255,249,247,.6);--gl-fill2:rgba(255,249,247,.7);
+ --gl-edge:rgba(255,255,255,.85);--gl-edge2:rgba(255,255,255,.4);--gl-shadow:0 10px 28px rgba(108,26,46,.10),0 1px 3px rgba(108,26,46,.06);
+ --base:linear-gradient(170deg,#f7e9e7 0%,#efd6d6 50%,#e6c5c8 100%);
+ --blobs:radial-gradient(55% 30% at 15% 5%,rgba(255,255,255,.7),transparent 70%),radial-gradient(50% 32% at 95% 60%,rgba(176,90,108,.20),transparent 70%)}
+html[data-skin=becoming] h1,html[data-skin=becoming] h2,html[data-skin=becoming] h3{font-family:'Crimson Pro',Georgia,serif!important;color:var(--accent)}
+html[data-skin=becoming] h2{font-style:italic}
+
+/* ---------- Sunset Night: black glass, coral glow, glowing cards ---------- */
+html[data-skin=sunset]{--bg:#0d0a0c;--ink:#f7eee9;--muted:#b49c98;--accent:#ffd1b3;--hint:#f28a68;--on:#160e10;
+ --gold:rgba(242,138,104,.18);--line:rgba(255,200,180,.12);--card:rgba(255,255,255,.06);--gl-fill:rgba(255,255,255,.06);--gl-fill2:rgba(22,16,18,.72);
+ --gl-edge:rgba(255,190,160,.30);--gl-edge2:rgba(255,255,255,.07);--gl-shadow:0 16px 40px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
+ --base:linear-gradient(180deg,#0b090b 0%,#120c0f 50%,#2a1216 100%);
+ --blobs:radial-gradient(90% 38% at 50% 105%,rgba(242,120,90,.6),transparent 70%),radial-gradient(55% 30% at 100% 45%,rgba(242,120,90,.22),transparent 70%),radial-gradient(60% 30% at 0% 80%,rgba(214,82,110,.35),transparent 70%),radial-gradient(50% 26% at 100% 0%,rgba(120,80,200,.22),transparent 70%)}
+html[data-skin=sunset] .card.hero,html[data-skin=sunset] .card.gold{background:linear-gradient(140deg,rgba(242,138,104,.30),rgba(214,82,110,.18) 55%,rgba(120,80,200,.16))!important;border-color:rgba(255,190,160,.28)!important}
+html[data-skin=sunset] .card.coach{background:linear-gradient(140deg,rgba(120,80,200,.30),rgba(40,30,60,.4))!important}
+html[data-skin=sunset] .card.tarot{background:linear-gradient(140deg,rgba(80,160,120,.24),rgba(20,30,25,.5))!important}
+
+/* theme picker in Settings */
+.skins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 4px}
+.skin{border:0;background:none;padding:0;font:500 11px/1.2 'Fira Sans',system-ui,sans-serif;color:var(--ink);text-align:center;cursor:pointer}
+.skin .sw{position:relative;display:block;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:2px solid var(--line);box-shadow:var(--gl-shadow)}
+.skin .sw i{position:absolute;left:14%;right:14%;top:36%;height:34%;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.skin .sw b{position:absolute;left:14%;top:16%;width:30%;height:9%;border-radius:4px}
+.skin.on .sw{border-color:var(--hint,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--hint,var(--accent)) 30%,transparent)}
+.skin .nm{display:block;margin-top:5px}
