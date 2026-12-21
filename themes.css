@@ -86,3 +86,32 @@ html[data-design=glow] .chip.on,html[data-design=glow] .seg button.on{box-shadow
 html[data-design=glow] h2{letter-spacing:-.02em}
 html[data-skin=desk]{--card-solid:#fff}
 .skin.dsg .sw i{top:28%;height:44%}
+
+/* ================= welcome screen ================= */
+#welcome{position:fixed;inset:0;z-index:60;display:none;background:var(--blobs),var(--base);color:var(--ink);overflow:auto;
+ padding:calc(env(safe-area-inset-top) + 40px) 24px calc(env(safe-area-inset-bottom) + 30px)}
+#welcome.on{display:flex;animation:wIn .45s cubic-bezier(.2,.8,.2,1) both}
+#welcome.off{display:flex;animation:wOut .4s ease both;pointer-events:none}
+@keyframes wIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@keyframes wOut{to{opacity:0;transform:scale(.98)}}
+html.wopen,html.wopen body{overflow:hidden}
+.wcard{margin:auto;width:100%;max-width:520px}
+.wtime{font:500 11px 'Fira Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.whi{font:400 48px/1.02 'Crimson Pro',Georgia,serif!important;color:var(--accent);margin:10px 0 22px;letter-spacing:-.02em}
+html[data-design=clean] .whi{font:600 40px/1.05 'Fira Sans',system-ui,sans-serif!important}
+html[data-design=paper] .whi,html[data-design=glow] .whi{font-style:italic!important}
+.wsq{display:flex;gap:8px;margin:0 0 22px}
+.wsq i{width:30px;height:30px;border-radius:9px;display:block}
+.wmsg{font:400 22px/1.35 'Crimson Pro',Georgia,serif;margin:0 0 8px}
+html[data-design=clean] .wmsg{font:400 19px/1.4 'Fira Sans',system-ui,sans-serif}
+.wfeel{color:var(--muted);font-size:15px;margin:0 0 6px}
+.wstep{margin:10px 0 26px;padding:12px 14px;border-radius:16px;background:var(--gl-fill2,var(--gl-fill));border:1px solid var(--line);font-size:15px}
+html[data-design=paper] .wstep{border-radius:6px;border-style:dashed}
+html[data-design=glow] .wstep{border-radius:22px;box-shadow:0 10px 30px color-mix(in srgb,var(--hint,var(--accent)) 22%,transparent)}
+.wq{font:500 11px 'Fira Sans';letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.wmoods{display:flex;justify-content:space-between;gap:8px;margin-bottom:26px}
+.wmoods button{flex:1;aspect-ratio:1;max-width:76px;border-radius:50%;border:1px solid var(--line);background:var(--gl-fill2,var(--gl-fill));font-size:30px;line-height:1;cursor:pointer;transition:transform .2s}
+.wmoods button.on{transform:scale(1.12);border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.wgo{width:100%;border:0;border-radius:999px;padding:15px;background:var(--accent);color:var(--on);font:600 16px 'Fira Sans';cursor:pointer}
+html[data-design=paper] .wgo,html[data-design=clean] .wgo{border-radius:10px}
+@media (min-width:768px){.whi{font-size:64px}.wmsg{font-size:26px}.wsq i{width:38px;height:38px}}
