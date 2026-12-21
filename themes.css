@@ -14,10 +14,6 @@ html[data-skin=desk]{--bg:#f4f5f8;--ink:#1c2333;--muted:#6a7286;--accent:#1d2945
  --gl-edge:rgba(255,255,255,1);--gl-edge2:rgba(28,35,51,.06);--gl-shadow:0 6px 18px rgba(28,35,51,.06),0 1px 2px rgba(28,35,51,.05);
  --base:linear-gradient(180deg,#f7f8fb 0%,#eef0f5 100%);
  --blobs:radial-gradient(60% 26% at 80% 0%,rgba(180,210,250,.45),transparent 70%)}
-html[data-skin=desk] h1,html[data-skin=desk] h2,html[data-skin=desk] h3{font-family:'Fira Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;letter-spacing:-.02em}
-html[data-skin=desk] h2{font-size:26px}
-html[data-skin=desk] .card,html[data-skin=desk] details.card{border-radius:16px}
-html[data-skin=desk] .card::before,html[data-skin=desk] .menu button::before{opacity:0}
 html[data-skin=desk] .chip.on,html[data-skin=desk] .seg button.on{background:#dceafd!important;color:#1d2945!important}
 
 /* ---------- Becoming: dusty rose and wine, elegant serif ---------- */
@@ -26,8 +22,6 @@ html[data-skin=becoming]{--bg:#f1dedd;--ink:#3b1220;--muted:#8b5d67;--accent:#6c
  --gl-edge:rgba(255,255,255,.85);--gl-edge2:rgba(255,255,255,.4);--gl-shadow:0 10px 28px rgba(108,26,46,.10),0 1px 3px rgba(108,26,46,.06);
  --base:linear-gradient(170deg,#f7e9e7 0%,#efd6d6 50%,#e6c5c8 100%);
  --blobs:radial-gradient(55% 30% at 15% 5%,rgba(255,255,255,.7),transparent 70%),radial-gradient(50% 32% at 95% 60%,rgba(176,90,108,.20),transparent 70%)}
-html[data-skin=becoming] h1,html[data-skin=becoming] h2,html[data-skin=becoming] h3{font-family:'Crimson Pro',Georgia,serif!important;color:var(--accent)}
-html[data-skin=becoming] h2{font-style:italic}
 
 /* ---------- Sunset Night: black glass, coral glow, glowing cards ---------- */
 html[data-skin=sunset]{--bg:#0d0a0c;--ink:#f7eee9;--muted:#b49c98;--accent:#ffd1b3;--hint:#f28a68;--on:#160e10;
@@ -35,9 +29,6 @@ html[data-skin=sunset]{--bg:#0d0a0c;--ink:#f7eee9;--muted:#b49c98;--accent:#ffd1
  --gl-edge:rgba(255,190,160,.30);--gl-edge2:rgba(255,255,255,.07);--gl-shadow:0 16px 40px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);
  --base:linear-gradient(180deg,#0b090b 0%,#120c0f 50%,#2a1216 100%);
  --blobs:radial-gradient(90% 38% at 50% 105%,rgba(242,120,90,.6),transparent 70%),radial-gradient(55% 30% at 100% 45%,rgba(242,120,90,.22),transparent 70%),radial-gradient(60% 30% at 0% 80%,rgba(214,82,110,.35),transparent 70%),radial-gradient(50% 26% at 100% 0%,rgba(120,80,200,.22),transparent 70%)}
-html[data-skin=sunset] .card.hero,html[data-skin=sunset] .card.gold{background:linear-gradient(140deg,rgba(242,138,104,.30),rgba(214,82,110,.18) 55%,rgba(120,80,200,.16))!important;border-color:rgba(255,190,160,.28)!important}
-html[data-skin=sunset] .card.coach{background:linear-gradient(140deg,rgba(120,80,200,.30),rgba(40,30,60,.4))!important}
-html[data-skin=sunset] .card.tarot{background:linear-gradient(140deg,rgba(80,160,120,.24),rgba(20,30,25,.5))!important}
 
 /* theme picker in Settings */
 .skins{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 4px}
@@ -47,3 +38,51 @@ html[data-skin=sunset] .card.tarot{background:linear-gradient(140deg,rgba(80,160
 .skin .sw b{position:absolute;left:14%;top:16%;width:30%;height:9%;border-radius:4px}
 .skin.on .sw{border-color:var(--hint,var(--accent));box-shadow:0 0 0 3px color-mix(in srgb,var(--hint,var(--accent)) 30%,transparent)}
 .skin .nm{display:block;margin-top:5px}
+
+/* ================= designs: the shape and feel, separate from the colours ================= */
+/* Glass is the classic look (nothing to change). */
+
+/* ---------- Clean: flat cards, crisp lines, simple headings ---------- */
+html[data-design=clean] .card,html[data-design=clean] details.card,html[data-design=clean] .menu button,html[data-design=clean] .wg button{background:var(--card-solid,var(--card))!important;border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.05)!important}
+html[data-design=clean] .card::before,html[data-design=clean] .menu button::before{display:none!important}
+html[data-design=clean] h1,html[data-design=clean] h2,html[data-design=clean] h3,html[data-design=clean] .menu button{font-family:'Fira Sans',system-ui,sans-serif!important;font-style:normal!important;font-weight:600!important;letter-spacing:-.02em}
+html[data-design=clean] h2{font-size:26px}
+html[data-design=clean] .chip,html[data-design=clean] .pill,html[data-design=clean] .seg{border-radius:8px!important;box-shadow:none!important}
+html[data-design=clean] .seg button{border-radius:6px!important}
+html[data-design=clean] .chip.on,html[data-design=clean] .seg button.on{background:color-mix(in srgb,var(--hint,var(--accent)) 16%,var(--card-solid,#fff))!important;color:var(--accent)!important}
+html[data-design=clean] .iconbtn{border-radius:10px!important}
+html[data-design=clean] #backdrop{background:var(--base)!important}
+
+/* ---------- Paper: a journal page, ruled lines, serif, paper corners ---------- */
+html[data-design=paper] .card,html[data-design=paper] details.card,html[data-design=paper] .menu button,html[data-design=paper] .wg button{
+ background:linear-gradient(transparent 0 calc(100% - 1px),color-mix(in srgb,var(--hint,var(--accent)) 12%,transparent) 0) 0 0/100% 28px,var(--paper,#fffaf3)!important;
+ border:1px solid color-mix(in srgb,var(--accent) 14%,transparent)!important;border-radius:6px!important;
+ box-shadow:3px 3px 0 color-mix(in srgb,var(--accent) 10%,transparent),0 8px 20px rgba(60,20,30,.06)!important}
+html[data-design=paper] .card::before,html[data-design=paper] .menu button::before{content:""!important;position:absolute;inset:auto 0 auto auto;top:0;right:0;width:26px;height:26px;border-radius:0!important;opacity:1!important;
+ background:linear-gradient(225deg,var(--bg) 50%,color-mix(in srgb,var(--accent) 16%,var(--paper,#fffaf3)) 50%)!important}
+html[data-design=paper] .card{position:relative}
+html[data-design=paper] h1,html[data-design=paper] h2,html[data-design=paper] h3,html[data-design=paper] .menu button{font-family:'Crimson Pro',Georgia,serif!important;color:var(--accent)}
+html[data-design=paper] h2{font-style:italic}
+html[data-design=paper] .lbl{font-family:'Crimson Pro',Georgia,serif;font-style:italic;letter-spacing:.06em;text-transform:none;font-size:14px}
+html[data-design=paper] .chip,html[data-design=paper] .pill{border-radius:4px!important;border-style:dashed!important;background:transparent!important;box-shadow:none!important}
+html[data-design=paper] .chip.on{border-style:solid!important;background:color-mix(in srgb,var(--accent) 10%,transparent)!important}
+html[data-design=paper] .seg{border-radius:6px!important;box-shadow:none!important}
+html[data-design=paper] .seg button{border-radius:4px!important}
+html[data-design=paper] .iconbtn{border-radius:6px!important;background:var(--paper,#fffaf3)!important}
+html[data-design=paper] #backdrop{background:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1.2px) 0 0/6px 6px,var(--base)!important}
+html[data-design=paper]{--paper:#fffaf3}
+html[data-design=paper][data-t=dark]{--paper:#221a1c}
+
+/* ---------- Glow: big rounded panels lit from inside with colour ---------- */
+html[data-design=glow] .card,html[data-design=glow] details.card,html[data-design=glow] .menu button,html[data-design=glow] .wg button{border-radius:30px!important;border:1px solid color-mix(in srgb,var(--hint,var(--accent)) 30%,transparent)!important;
+ background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--hint,var(--accent)) 22%,transparent),transparent 60%),var(--gl-fill2,var(--gl-fill))!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.04) inset,0 14px 40px color-mix(in srgb,var(--hint,var(--accent)) 18%,transparent)!important}
+html[data-design=glow] .card.hero,html[data-design=glow] .card.gold{background:linear-gradient(140deg,color-mix(in srgb,var(--hint,var(--accent)) 45%,transparent),color-mix(in srgb,#d6526e 26%,transparent) 55%,color-mix(in srgb,#7850c8 24%,transparent))!important}
+html[data-design=glow] .card.coach{background:linear-gradient(140deg,rgba(120,80,200,.34),rgba(40,30,60,.25))!important}
+html[data-design=glow] .card.tarot{background:linear-gradient(140deg,rgba(80,170,120,.28),rgba(20,30,25,.2))!important}
+html[data-design=glow] .card::before{opacity:.35!important}
+html[data-design=glow] .chip,html[data-design=glow] .pill{box-shadow:0 0 14px color-mix(in srgb,var(--hint,var(--accent)) 20%,transparent)!important}
+html[data-design=glow] .chip.on,html[data-design=glow] .seg button.on{box-shadow:0 0 18px color-mix(in srgb,var(--hint,var(--accent)) 45%,transparent)!important}
+html[data-design=glow] h2{letter-spacing:-.02em}
+html[data-skin=desk]{--card-solid:#fff}
+.skin.dsg .sw i{top:28%;height:44%}
