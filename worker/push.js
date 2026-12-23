@@ -1,4 +1,4 @@
-// Big Plans push worker (Cloudflare). Stores push subscriptions in KV and sends
+// Big Plans Worker, version 3 (Cloudflare). Stores push subscriptions in KV and sends
 // EMPTY pushes (no payload, no personal data) at the cron times. The planner's
 // service worker decides what the notification says. Secrets: VAPID_PRIVATE_JWK,
 // VAPID_PUBLIC (base64url), VAPID_SUBJECT (mailto:...), ALLOW_ORIGIN.
@@ -21,29 +21,68 @@ const idOf=async e=>b64u(await crypto.subtle.digest('SHA-256',enc(e))).slice(0,3
 // AI for the planner's tarot readings, coach and welcome line. The app can pick one (prefer: gemini, groq, openrouter or
 // cloudflare); otherwise Gemini first (secret GEMINI_KEY), then Groq (secret GROQ_KEY), then OpenRouter free models (secret OPENROUTER_KEY), then Cloudflare Workers AI (binding AI). Prompts come from the planner; this only relays them,
 // with size limits and a daily cap per code (AI_DAILY, default 80).
-const GEM_MODELS=env=>[env.GEMINI_MODEL,'gemini-flash-latest','gemini-2.5-flash','gemini-flash-lite-latest','gemini-2.5-flash-lite'].filter((x,i,a)=>x&&a.indexOf(x)===i);
-async function gemini(env,model,system,msgs,json,max){
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':env.GEMINI_KEY},
-    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.content}]})),generationConfig:Object.assign({temperature:.8,maxOutputTokens:Math.max(max,1024)*2},json?{responseMimeType:'application/json'}:{})})});
-  if(!r.ok)throw new Error('gemini '+r.status);const j=await r.json(),p=(((j.candidates||[])[0]||{}).content||{}).parts||[];
-  const t=p.filter(x=>!x.thought).map(x=>x.text||'').join('').trim();if(!t)throw new Error('gemini empty');return t}
-// Groq (secret GROQ_KEY, free tier). OpenAI-style chat API.
-const GROQ_MODELS=env=>[env.GROQ_MODEL,'llama-3.3-70b-versatile','llama-3.1-8b-instant'].filter((x,i,a)=>x&&a.indexOf(x)===i);
-async function groq(env,model,system,msgs,json,max){
-  const body={model,messages:[{role:'system',content:system},...msgs],temperature:.8,max_tokens:Math.min(max*2,2048)};if(json)body.response_format={type:'json_object'};
-  let r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.GROQ_KEY},body:JSON.stringify(body)});
-  if(r.status===400&&json){delete body.response_format;r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.GROQ_KEY},body:JSON.stringify(body)})}
-  if(!r.ok)throw new Error('groq '+r.status);const j=await r.json();const t=String((((j.choices||[])[0]||{}).message||{}).content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('groq empty');return t}
-// OpenRouter (secret OPENROUTER_KEY). Free models only (ids ending in :free, or the openrouter/free router), so it never costs money.
-// OR_MODELS (comma list) can override the models without touching this code.
-const OR_MODELS=env=>String(env.OR_MODELS||'openrouter/free,meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-chat-v3-0324:free,google/gemma-3-27b-it:free').split(',').map(x=>x.trim()).filter(x=>x==='openrouter/free'||x.endsWith(':free'));
-async function openrouter(env,model,system,msgs,json,max){
-  const body={model,messages:[{role:'system',content:system},...msgs.map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.content}))],max_tokens:Math.max(max,512)};
-  const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+env.OPENROUTER_KEY,'X-Title':'Big Plans'},body:JSON.stringify(body)});
-  if(!r.ok)throw new Error('openrouter '+r.status);const j=await r.json();const t=String((((j.choices||[])[0]||{}).message||{}).content||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('openrouter empty');return t}
-const READY=env=>[env.GEMINI_KEY&&'gemini',env.GROQ_KEY&&'groq',env.OPENROUTER_KEY&&'openrouter',env.AI&&'cloudflare'].filter(Boolean);
-async function cfai(env,system,msgs,max){const r=await env.AI.run(env.CF_MODEL||'@cf/meta/llama-3.1-8b-instruct',{messages:[{role:'system',content:system},...msgs],max_tokens:Math.min(max,1200)});
-  const t=(r&&(r.response||r.result&&r.result.response))||'';if(!String(t).trim())throw new Error('cf empty');return String(t).trim()}
+/* ---------- AI that looks after itself (v3) ----------
+   Free AI models are switched off every few months. So this part tries the usual names first and, when they are gone,
+   asks each company which models exist today and uses a free one. No model name here has to be right for ever.
+   Keys live only in Cloudflare (Settings, Variables and Secrets): GEMINI_KEY, GROQ_KEY, OPENROUTER_KEY. Binding AI = Workers AI.
+   Optional text variables, only if you want to force a model: GEMINI_MODEL, GROQ_MODELS, OR_MODELS, CF_MODEL (comma lists). */
+const AI_V=3,AI_ORDER=['gemini','groq','openrouter','cloudflare'],AI_GONE={},AI_LIST={},AI_KEEP=6*36e5;
+const aiReady=env=>AI_ORDER.filter(p=>({gemini:env.GEMINI_KEY,groq:env.GROQ_KEY,openrouter:env.OPENROUTER_KEY,cloudflare:env.AI})[p]);
+const aiCsv=(...a)=>a.filter(Boolean).join(',').split(',').map(x=>x.trim()).filter(Boolean);
+const aiFree=id=>id==='openrouter/free'||String(id).endsWith(':free');
+const AI_FIRST={
+  gemini:env=>[...aiCsv(env.GEMINI_MODEL),'gemini-flash-latest','gemini-flash-lite-latest'],
+  groq:env=>[...aiCsv(env.GROQ_MODEL,env.GROQ_MODELS),'openai/gpt-oss-120b','openai/gpt-oss-20b'],
+  openrouter:env=>[...aiCsv(env.OR_MODELS),'openrouter/free'].filter(aiFree),
+  cloudflare:env=>[...aiCsv(env.CF_MODEL),'@cf/google/gemma-4-26b-a4b-it','@cf/qwen/qwen3.8-27b','@cf/meta/llama-3.3-70b-instruct-fp8-fast']};
+const aiFetch=async(url,opt,ms)=>{const r=await fetch(url,Object.assign({signal:AbortSignal.timeout(Math.max(2000,Math.round(ms)||20000))},opt));
+  if(!r.ok){let b='';try{b=(await r.text()).replace(/\s+/g,' ')}catch(e){}const er=new Error(r.status+' '+((b.match(/"message"\s*:\s*"([^"]{0,110})/)||[])[1]||b.slice(0,80)));er.status=r.status;er.gone=r.status===404||r.status===410||(r.status===400&&/decommission|deprecat|not found|does not exist|no longer|retired|not supported/i.test(b));throw er}
+  return r.json()};
+const aiClean=t=>{t=String(t==null?'':typeof t==='object'?JSON.stringify(t):t).replace(/<think>[\s\S]*?<\/think>/g,'').trim();if(!t)throw new Error('empty answer');return t};
+const aiNum=s=>+((String(s).match(/\d+(\.\d+)?/)||['0'])[0]);
+// Which models exist today. Kept for 6 hours while this Worker is awake.
+async function aiFind(env,p,ms){
+  const c=AI_LIST[p];if(c&&Date.now()-c.at<AI_KEEP)return c.list;let L=[];
+  if(p==='gemini'){const j=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':env.GEMINI_KEY}},ms);
+    const n=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(x=>/^gemini-/.test(x)&&!/image|tts|audio|live|embed|robot|computer|transcri|speech|latest/.test(x));
+    const rank=x=>(/flash/.test(x)?1e4:0)+(/preview|exp|-\d{3,}/.test(x)?0:5e3)+aiNum(x)*100-(/lite/.test(x)?1:0);L=n.sort((a,b)=>rank(b)-rank(a))}
+  if(p==='groq'){const j=await aiFetch('https://api.groq.com/openai/v1/models',{headers:{authorization:'Bearer '+env.GROQ_KEY}},ms);
+    const rank=x=>/gpt-oss/.test(x)?3:/qwen/.test(x)?2:/llama/.test(x)?1:0;
+    L=(j.data||[]).filter(m=>m.active!==false).map(m=>m.id).filter(x=>!/whisper|guard|tts|orpheus|speech|playai|embed|ocr/i.test(x)).sort((a,b)=>rank(b)-rank(a))}
+  if(p==='openrouter'){const j=await aiFetch('https://openrouter.ai/api/v1/models',{},ms);
+    L=(j.data||[]).filter(m=>aiFree(m.id)&&m.id!=='openrouter/free'&&!(+((m.pricing||{}).prompt)>0)&&!(+((m.pricing||{}).completion)>0)&&!/guard|safety|embed|code|image|audio/i.test(m.id)).sort((a,b)=>(b.created||0)-(a.created||0)).map(m=>m.id)}
+  if(p==='cloudflare'&&env.AI&&env.AI.models){const a=await env.AI.models({task:'Text Generation',per_page:100});
+    const old=m=>(m.properties||[]).some(x=>/deprecat/i.test(x.property_id||'')&&Date.parse(x.value)<Date.now()),rank=x=>/gemma/.test(x)?4:/qwen/.test(x)?3:/llama/.test(x)?2:/mistral|gpt-oss/.test(x)?1:0;
+    L=(a||[]).filter(m=>!old(m)&&(!m.task||/text generation/i.test(m.task.name||''))).map(m=>String(m.name)).filter(x=>x.startsWith('@cf/')&&!/lora|guard|embed|code/i.test(x)).sort((a,b)=>rank(b)-rank(a))}
+  if(L.length)AI_LIST[p]={at:Date.now(),list:L};return L}
+// One question to one model. q = {system, msgs, json, max, img, search}
+const aiOpen=async(url,key,m,q,ms,extra,more)=>{
+  const h=Object.assign({'content-type':'application/json',authorization:'Bearer '+key},extra||{}),base={model:m,messages:[...(q.system?[{role:'system',content:q.system}]:[]),...q.msgs],max_tokens:Math.min(q.max+1024,2560)},plus=Object.assign({temperature:.8},more||{},q.json?{response_format:{type:'json_object'}}:{});
+  const go=b=>aiFetch(url,{method:'POST',headers:h,body:JSON.stringify(b)},ms);let j;
+  try{j=await go(Object.assign({},base,plus))}catch(e){if(e.status!==400||e.gone)throw e;j=await go(base)}
+  return{text:aiClean((((j.choices||[])[0]||{}).message||{}).content)}};
+const AI_CALL={
+  async gemini(env,m,q,ms){
+    const contents=q.msgs.map(x=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content}]}));if(q.img)contents[contents.length-1].parts.push({inline_data:{mime_type:'image/jpeg',data:q.img}});
+    const body=Object.assign({contents,generationConfig:Object.assign({temperature:.8,maxOutputTokens:Math.max(q.max,1024)*2+1024},q.json&&!q.search?{responseMimeType:'application/json'}:{})},q.system?{systemInstruction:{parts:[{text:q.system}]}}:{},q.search?{tools:[{google_search:{}}]}:{});
+    const j=await aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':env.GEMINI_KEY},body:JSON.stringify(body)},ms);
+    const c0=(j.candidates||[])[0]||{},text=aiClean(((c0.content||{}).parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''));
+    return{text,sources:((c0.groundingMetadata||{}).groundingChunks||[]).map(g=>g.web).filter(Boolean).slice(0,8).map(w=>({uri:w.uri,title:w.title||''}))}},
+  groq:(env,m,q,ms)=>aiOpen('https://api.groq.com/openai/v1/chat/completions',env.GROQ_KEY,m,q,ms,null,/gpt-oss/.test(m)?{reasoning_effort:'low'}:null),
+  openrouter:(env,m,q,ms)=>aiOpen('https://openrouter.ai/api/v1/chat/completions',env.OPENROUTER_KEY,m,q,ms,{'X-Title':'Big Plans'}),
+  async cloudflare(env,m,q,ms){let t;const r=await Promise.race([env.AI.run(m,{messages:[...(q.system?[{role:'system',content:q.system}]:[]),...q.msgs],max_tokens:Math.min(q.max+800,2048)}),new Promise((_,no)=>{t=setTimeout(()=>no(new Error('too slow')),ms)})]).finally(()=>clearTimeout(t));
+    return{text:aiClean(r&&(r.response||(r.result&&r.result.response)||(((r.choices||[])[0]||{}).message||{}).content))}}};
+// Ask: the app's pick first, then the others. o = {prefer, only}. Gives {text,src,model,sources} or null, and fills why[].
+async function aiAsk(env,q,o,why){
+  o=o||{};why=why||[];const all=o.ms||44000,end=Date.now()+all,rd=aiReady(env),pick=AI_ORDER.includes(o.prefer)?o.prefer:'';
+  const order=(q.img||q.search?['gemini']:o.only&&pick?[pick]:[pick,...AI_ORDER]).filter((x,i,a)=>x&&a.indexOf(x)===i&&rd.includes(x));
+  for(const p of order){const seen=new Set();let dead=false;
+    const go=async L=>{for(const m of L){if(dead||seen.has(m)||seen.size>=5||Date.now()-(AI_GONE[p+m]||0)<AI_KEEP||end-Date.now()<3000)continue;seen.add(m);
+      try{const r=await AI_CALL[p](env,m,q,Math.min(q.search||q.img?30000:Math.min(20000,all*.5),end-Date.now()));return Object.assign({src:p,model:m,sources:[]},r)}
+      catch(e){why.push(p+' '+String(e&&e.message||e).slice(0,120)+' ('+m+')');if(e&&e.gone||/no such model|not found|deprecat/i.test(String(e&&e.message)))AI_GONE[p+m]=Date.now();if(e&&(e.status===401||/api key/i.test(e.message||'')||/Timeout|Abort/.test(e.name||'')||e.message==='too slow'))dead=true}}return null};
+    let r=await go(AI_FIRST[p](env));if(r)return r;
+    if(!dead&&end-Date.now()>4000){let L=[];try{L=await aiFind(env,p,Math.min(10000,end-Date.now()))}catch(e){why.push(p+' '+String(e&&e.message||e).slice(0,80)+' (list of models)')}r=await go(L);if(r)return r}}
+  return null}
 // ---- Cloud save (automatic, no sign-in) ----------------------------------------------------
 // PUT  /save/<code>?score=&dev=&seen=[&force=1]  saves the app's data (the code is 24 random hex from the app)
 // GET  /save/<code>                               latest copy   ->  {"meta":{...},"data":{...}}
@@ -105,7 +144,7 @@ export default{
       }catch(e){return new Response(JSON.stringify({error:String(e.message||e)}),{status:502,headers:jh})}
     }
     const am=path.match(/^\/ai\/([A-Za-z0-9_-]{24,64})$/);
-    if(am&&req.method==='GET')return new Response(JSON.stringify({ready:READY(env)}),{headers:{...c,'content-type':'application/json','cache-control':'no-store'}});
+    if(am&&req.method==='GET')return new Response(JSON.stringify({v:AI_V,ready:aiReady(env)}),{headers:{...c,'content-type':'application/json','cache-control':'no-store'}});
     if(am&&req.method==='POST'){
       const jh={...c,'content-type':'application/json','cache-control':'no-store'};let b;
       try{b=JSON.parse((await req.text()).slice(0,40000))}catch(e){return new Response('{"error":"bad json"}',{status:400,headers:jh})}
@@ -115,15 +154,11 @@ export default{
       const day=new Date(Date.now()+3*36e5).toISOString().slice(0,10),qk='q:'+am[1]+':'+day,n=+(await env.SUBS.get(qk)||0);
       if(n>=(+env.AI_DAILY||80))return new Response('{"error":"daily limit"}',{status:429,headers:jh});
       await env.SUBS.put(qk,String(n+1),{expirationTtl:172800});
-      let text='',src='',why=[];const ready=READY(env),pref=['gemini','groq','openrouter','cloudflare'].includes(b.prefer)?b.prefer:'';
-      const order=[pref,'gemini','groq','openrouter','cloudflare'].filter((x,i,a)=>x&&a.indexOf(x)===i&&ready.includes(x));
-      for(const p of order){if(text)break;
-        if(p==='gemini')for(const m of GEM_MODELS(env)){try{text=await gemini(env,m,system,msgs,!!b.json,max);src='gemini';break}catch(e){why.push(m+': '+e.message)}}
-        if(p==='groq')for(const m of GROQ_MODELS(env)){try{text=await groq(env,m,system,msgs,!!b.json,max);src='groq';break}catch(e){why.push(m+': '+e.message)}}
-        if(p==='openrouter')for(const m of OR_MODELS(env)){try{text=await openrouter(env,m,system,msgs,!!b.json,max);src='openrouter';break}catch(e){why.push(m+': '+e.message)}}
-        if(p==='cloudflare'){try{text=await cfai(env,system,msgs,max);src='cloudflare'}catch(e){why.push('cloudflare: '+e.message)}}}
-      if(!text)return new Response(JSON.stringify({error:'no ai',ready,why:ready.length?why:['Add GEMINI_KEY, GROQ_KEY or OPENROUTER_KEY, or a Workers AI binding named AI']}),{status:503,headers:jh});
-      return new Response(JSON.stringify({text,src,ready,picked:pref||'auto',left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
+      const why=[],ready=aiReady(env),pref=AI_ORDER.includes(b.prefer)?b.prefer:'';
+      const a=await aiAsk(env,{system,msgs,json:!!b.json,max},{prefer:pref,only:!!b.only,ms:26000},why);
+      if(!a)return new Response(JSON.stringify({error:'no ai',v:AI_V,ready,why:why.length?why:['Add GEMINI_KEY, GROQ_KEY or OPENROUTER_KEY, or a Workers AI binding named AI']}),{status:503,headers:jh});
+      const{text,src,model}=a;
+      return new Response(JSON.stringify({v:AI_V,text,src,model,ready,picked:pref||'auto',left:(+env.AI_DAILY||80)-n-1}),{headers:jh});
     }
     const sm=path.match(/^\/sched\/([A-Za-z0-9_-]{24,64})$/);
     if(sm&&req.method==='PUT'){let a;try{a=JSON.parse((await req.text()).slice(0,20000))}catch(e){return new Response('bad json',{status:400,headers:c})}
@@ -142,7 +177,7 @@ export default{
       if(req.method==='POST'&&!im[3]){const t=(await req.text()).slice(0,2000);if(!t.trim())return new Response('empty',{status:400,headers:c});const l=await env.SUBS.list({prefix:pre,limit:100});if(l.keys.length>=100)return new Response('full',{status:429,headers:c});await env.SUBS.put(pre+Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,{expirationTtl:1209600});return new Response('ok',{headers:c})}
       if(req.method==='POST'&&im[3]){let a;try{a=JSON.parse(await req.text())}catch(e){return new Response('bad json',{status:400,headers:c})}if(Array.isArray(a))for(const k of a.slice(0,50))if(typeof k==='string'&&k.startsWith(pre))await env.SUBS.delete(k);return new Response('ok',{headers:c})}
     }
-    if(req.method!=='POST')return new Response('Big Plans push worker v2',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
+    if(req.method!=='POST')return new Response('Big Plans push worker v3',{headers:c});let b;try{b=await req.json()}catch(e){return new Response('bad json',{status:400,headers:c})}
     if(!b||!b.endpoint||!/^https:\/\//.test(b.endpoint))return new Response('bad subscription',{status:400,headers:c});
     const id='s:'+await idOf(b.endpoint);
     if(path==='/unsubscribe'){await env.SUBS.delete(id);return new Response('ok',{headers:c})}

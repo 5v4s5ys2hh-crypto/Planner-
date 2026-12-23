@@ -27,7 +27,7 @@ const CS={
   try{const sc=SAFE.score(SAFE.counts(data)),hide=document.visibilityState==='hidden';
    const r=await fetch(CS.url()+'/save/'+CS.code()+'?score='+sc+'&dev='+encodeURIComponent(SAFE.dev())+'&seen='+CS.seen()+(force?'&force=1':''),{method:'PUT',body,keepalive:hide&&body.length<60000});
    if(r.status===409){const j=await r.json().catch(()=>({}));CS.conflict={other:j.error==='other'};CS.err='';CS.refresh();return}
-   if(r.status===404||r.status===405)throw new Error(CS.tx('your Worker needs the new code (steps in the chat)','الـ Worker يحتاج الكود الجديد (الخطوات في الشات)'));
+   if(r.status===404||r.status===405)throw new Error(CS.tx('your Worker needs the new code (Settings, Help and repair)','الـ Worker يحتاج الكود الجديد (الخطوات في الشات)'));
    if(r.status===413)throw new Error(CS.tx('too big for the cloud. Save a backup file instead','كبير على السحابة. احفظ ملف نسخة بداله'));
    if(!r.ok)throw new Error(CS.tx('your Worker said ','الـ Worker رد بـ ')+r.status);
    const j=await r.json();CS.last=body;CS.err='';CS.tries=0;CS.conflict=null;SAFE.ls('csseen',String(j.at));SAFE.ls('csat',String(j.at));
@@ -35,7 +35,7 @@ const CS={
   catch(e){CS.err=(e&&e.message)||'failed';CS.again=false;CS.tries=Math.min(10,CS.tries+1);clearTimeout(CS.rt);CS.rt=setTimeout(()=>CS.sched(),CS.tries*30000);if(manual)SAFE.toast(CS.tx('Could not save: ','ما قدرنا نحفظ: ')+CS.err,'error');CS.refresh()}
   finally{CS.busy=false;if(CS.again){CS.again=false;CS.sched()}}},
  async get(code,day){const r=await fetch(CS.url()+'/save/'+code+(day?'/day/'+day:''),{cache:'no-store'});
-  if(r.status===404){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error==='none'?CS.tx('no cloud copy for that code yet','ما فيه نسخة بهالكود للحين'):CS.tx('your Worker needs the new code (steps in the chat)','الـ Worker يحتاج الكود الجديد'))}
+  if(r.status===404){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error==='none'?CS.tx('no cloud copy for that code yet','ما فيه نسخة بهالكود للحين'):CS.tx('your Worker needs the new code (Settings, Help and repair)','الـ Worker يحتاج الكود الجديد'))}
   if(!r.ok)throw new Error(CS.tx('your Worker said ','الـ Worker رد بـ ')+r.status);return r.json()},
  /* Opens a cloud copy in the app's own "check before restoring" screen: merge (nothing lost) or replace, with undo. */
  async load(code,day){if(!CS.on())throw new Error(CS.tx('Add your Worker link first','أضف رابط الـ Worker أول'));

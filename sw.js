@@ -1,4 +1,4 @@
-const V='bigplans-v44';
+const V='bigplans-v45';
 const CORE=['./','./index.html','./js/astro.js','./js/net.js','./js/motion.js','./js/safe.js','./js/cloud.js','./js/tarot.js','./js/money.js','./js/manifest.js','./js/sky.js','./js/coach.js','./js/chat.js','./js/chart.js','./js/vision.js','./js/themes.js','./js/welcome.js','./js/ipad.js','./js/aipick.js','./themes.css','./tarot-deck.js','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const PRE='bigplans-',KEEP=['bigplans-sched'],SEEN=null,SEENRE=/\/(slides|picbank)\//;
 /* OPENING RULE: the app always opens from the copy saved on this phone, straight away. It never waits for the
