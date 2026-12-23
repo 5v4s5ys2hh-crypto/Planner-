@@ -79,13 +79,13 @@ tarotBlock=function(){const isToday=cur===TODAY,t=S.tarot[cur];if(!t&&!isToday)r
 
 Object.assign(A,{
  reveal(){const back=document.querySelector('#tstage .back-card'),q=TR.tidy(($('tq')||{}).value,160),go=()=>{if(S.tarot[TODAY])return;const c=seedCard(TODAY),ts=Date.now();
-   S.tarot[TODAY]={r:1,i:c.i,rv:c.rev,q,k:'daily',ts,log:[{i:c.i,rv:c.rev,q,k:'daily',ts}]};TFLIP=1;save();render(1);TR.read(TODAY)};
+   S.tarot[TODAY]={r:1,i:c.i,rv:c.rev,q,k:'daily',ts,log:[{i:c.i,rv:c.rev,q,k:'daily',ts}]};save();MO.flip('.tstage',()=>render(1));TR.read(TODAY)};
   if(back&&!matchMedia('(prefers-reduced-motion: reduce)').matches){back.parentNode.classList.add('shuf');setTimeout(go,650)}else go()},
  tarotAsk(){const b=$('taskbox');if(b){b.hidden=!b.hidden;if(!b.hidden)$('tq').focus()}},
  another(){const t=S.tarot[TODAY];if(!t)return A.reveal();const q=TR.tidy(($('tq')||{}).value,160);let i=rnd(78);while(i===t.i)i=rnd(78);const rv=!!S.rev&&rnd(4)===0,ts=Date.now();
-  Object.assign(t,{i,rv,q,k:'practice',rd:null,ts});(t.log=t.log||[]).push({i,rv,q,k:'practice',ts});if(t.log.length>20)t.log=t.log.slice(-20);TFLIP=1;save();render(1);TR.read(TODAY)},
+  Object.assign(t,{i,rv,q,k:'practice',rd:null,ts});(t.log=t.log||[]).push({i,rv,q,k:'practice',ts});if(t.log.length>20)t.log=t.log.slice(-20);save();MO.flip('.tstage',()=>render(1));TR.read(TODAY)},
  tarotRe(){const t=S.tarot[TODAY];if(!t)return;const q=TR.tidy(($('tq')||{}).value,160);if(!q)return;t.q=q;t.rd=null;const L=t.log||[];if(L.length)L[L.length-1].q=q;save();render(1);TR.read(TODAY)},
- tarotDaily(){const t=S.tarot[TODAY];if(!t)return;const d=(t.log||[]).find(x=>x.k==='daily')||Object.assign({k:'daily'},seedCard(TODAY));Object.assign(t,{i:d.i,rv:!!(d.rv??d.rev),q:d.q||'',rd:d.rd||null,k:'daily'});TFLIP=1;save();render(1);if(!t.rd)TR.read(TODAY)},
+ tarotDaily(){const t=S.tarot[TODAY];if(!t)return;const d=(t.log||[]).find(x=>x.k==='daily')||Object.assign({k:'daily'},seedCard(TODAY));Object.assign(t,{i:d.i,rv:!!(d.rv??d.rev),q:d.q||'',rd:d.rd||null,k:'daily'});save();MO.flip('.tstage',()=>render(1));if(!t.rd)TR.read(TODAY)},
  tarotJournal(){const t=S.tarot[cur];if(!t)return;const c=TC(t.i),r=t.rd,d=day(),mark='✦ '+c.name;if(d.journal.includes(mark))return;
   d.journal=`${mark}${t.rv?' (reversed)':''}${r?' — '+r.headline:''}\n${r?'Question: '+r.oneJournalingQuestion+'\n':''}`+(d.journal?'\n'+d.journal:'');save();render(1);try{if(window.PlannerGlass)PlannerGlass.toast('Added to today’s journal','success')}catch(e){}}});
 
