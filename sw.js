@@ -1,4 +1,4 @@
-const V='bigplans-v43';
+const V='bigplans-v44';
 const CORE=['./','./index.html','./js/astro.js','./js/net.js','./js/motion.js','./js/safe.js','./js/cloud.js','./js/tarot.js','./js/money.js','./js/manifest.js','./js/sky.js','./js/coach.js','./js/chat.js','./js/chart.js','./js/vision.js','./js/themes.js','./js/welcome.js','./js/ipad.js','./js/aipick.js','./themes.css','./tarot-deck.js','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const PRE='bigplans-',KEEP=['bigplans-sched'],SEEN=null,SEENRE=/\/(slides|picbank)\//;
 /* OPENING RULE: the app always opens from the copy saved on this phone, straight away. It never waits for the
@@ -49,9 +49,9 @@ const MSGS={
   10:[['How are you feeling so far?','Mid-morning check-in: any tension to unclench? Take one slow breath.']],
   11:[['Dhuhr is near','Pause, pray, then pull a card for your afternoon. 🔮']],
   13:[['Halfway through the day 💛','How’s your energy? Water, a snack, a stretch, then keep going.']],
-  14:[['Exam time 📚','2 to 6 is your study window. One focused block, phone away.']],
+  14:[['Back to your plan ✨','Pick one thing from your top 3 and give it 20 calm minutes.']],
   16:[['Maghrib is near','Pray first. Then ask the cards about tonight. 🔮']],
-  18:[['Isha is near, one more block 📚','Finish one more topic, then pray. Future you is already grateful.'],['You’re closer than you think 💪','Every page you study today is a point on exam day.']],
+  18:[['Isha is near 🌙','Wrap up what you’re doing, then pray. The rest can wait.'],['You’re closer than you think 💪','Every small step today moves your big plans forward.']],
   19:[['How was your day, Faisal?','Good, rough or in between? Jot one line in your journal.']],
   20:[['You’ve got this 💪','Big plans are built one tick at a time. Open me and tick one thing.']],
   21:[['Money check 💸','Before you spend tonight: need it or want it? Sleep on it.']],
@@ -65,7 +65,7 @@ function pickMsg(now){
 // Scheduled reminders: the planner writes the times into a cache; the Worker pushes at those times.
 const MAN=[['A manifest moment ✨','Close your eyes for 60 seconds and feel your wish as if it already happened.'],['Who are you becoming? 🌱','Do one thing today the future you would do.'],['Gratitude check 💛','Name three things you’re grateful for, slowly.'],['Read your “I am” list','Say one line out loud and mean it.'],['Any signs today? 👀','Log one small win in Manifest. Proof builds belief.'],['Breathe and reset 🌬️','Five slow breaths. Then choose how you want to feel.'],['Script it ✍️','Write two lines about your goal as if it’s already done.'],['Today’s lesson is waiting','Open your coach for a two-minute practice.'],['Act as if 💫','How would the version of you who has it spend the next hour?'],['Small step, big plan','One tiny action toward your vision. Just one.']];
 const SCHEDMSG={new:['New moon tonight 🌑','A fresh start. Set up to three intentions and plant a manifestation.'],full:['Full moon tonight 🌕','Celebrate what’s grown and write one thing you’re releasing.'],ch:['Your challenge this week ✦','Have you done it yet? Open Manifest and mark it done, or take one small step today.']};
-const ALT={4:['Rise and shine soon 🌙','Pull your daily card when you’re up.'],11:['Midday check-in','How’s your energy? Water and a stretch.'],16:['Afternoon reset','Take a breath and look at your top 3.'],18:['One more block 📚','Finish one more topic. Future you is already grateful.']};
+const ALT={4:['Rise and shine soon 🌙','Pull your daily card when you’re up.'],11:['Midday check-in','How’s your energy? Water and a stretch.'],16:['Afternoon reset','Take a breath and look at your top 3.'],18:['One small step more ✨','Finish one thing from your top 3. Future you is already grateful.']};
 async function sched(){try{const r=await caches.match(new URL('./__sched.json',self.registration.scope).href,{cacheName:'bigplans-sched'});return r?await r.json():null}catch(e){return null}}
 async function shownSet(add){const c=await caches.open('bigplans-sched'),k=new URL('./__shown.json',self.registration.scope).href;let L=[];try{const r=await c.match(k);if(r)L=await r.json()}catch(e){}if(add!=null){L=L.filter(x=>x>Date.now()-864e5).concat([add]);await c.put(k,new Response(JSON.stringify(L)))}return L}
 async function choose(now){const s=await sched(),list=(s&&s.list)||[],shown=await shownSet();
