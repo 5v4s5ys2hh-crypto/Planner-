@@ -1,5 +1,5 @@
-const V='bigplans-v41';
-const CORE=['./','./index.html','./js/astro.js','./js/motion.js','./js/safe.js','./js/cloud.js','./js/tarot.js','./js/money.js','./js/manifest.js','./js/sky.js','./js/coach.js','./js/chat.js','./js/chart.js','./js/vision.js','./js/themes.js','./js/welcome.js','./js/ipad.js','./js/aipick.js','./themes.css','./tarot-deck.js','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
+const V='bigplans-v42';
+const CORE=['./','./index.html','./js/astro.js','./js/net.js','./js/motion.js','./js/safe.js','./js/cloud.js','./js/tarot.js','./js/money.js','./js/manifest.js','./js/sky.js','./js/coach.js','./js/chat.js','./js/chart.js','./js/vision.js','./js/themes.js','./js/welcome.js','./js/ipad.js','./js/aipick.js','./themes.css','./tarot-deck.js','./manifest.webmanifest','./glass/dist/glass.js','./glass/dist/glass.css','./fonts/crimson-pro.woff','./fonts/crimson-pro-italic.woff','./fonts/fira-sans-400.woff','./fonts/fira-sans-500.woff','./fonts/fira-sans-600.woff','./icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 const PRE='bigplans-',KEEP=['bigplans-sched'],SEEN=null,SEENRE=/\/(slides|picbank)\//;
 /* OPENING RULE: the app always opens from the copy saved on this phone, straight away. It never waits for the
    internet. (Asking the internet first left a black screen when the phone showed signal but nothing got through.)
@@ -14,6 +14,12 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{
     if(!r||!r.ok)throw new Error('could not save '+u);
     await c.put(u,r)};
   await Promise.all(Array.from({length:6},async()=>{while(i<list.length)await one(list[i++])}));
+  /* The phone keeps the app as one page with all its code inside. Opening then needs a single read, so it can not
+     come up half loaded (on a dead signal one of the separate files once failed and the app stayed empty). */
+  try{let h=await(await c.match(PAGE)).text();
+    for(const[tag,src]of[...h.matchAll(/<script src="([\w./-]+\.js)"><\/script>/g)]){const r=await c.match('./'+src);if(!r)continue;
+      const js=(await r.text()).replace(/<\/script/gi,'<\\/script');if(/<!--[\s\S]*<script/i.test(js))continue;h=h.replace(tag,()=>'<script>\n'+js+'\n</scr'+'ipt>')}
+    await c.put(PAGE,new Response(h,{headers:{'content-type':'text/html; charset=utf-8'}}))}catch(x){}
   await self.skipWaiting()})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   for(const k of await caches.keys()){

@@ -68,7 +68,7 @@ button:not(:is(nav.glass *,#glass-overlays *)):active,.card[data-act]:active,.me
 @media (prefers-reduced-motion:reduce){*,*::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .sk{height:12px;border-radius:6px;margin:10px 0;background:linear-gradient(90deg,var(--line),transparent,var(--line));background-size:200% 100%;animation:shim 1.4s linear infinite}
 @keyframes shim{to{background-position:-200% 0}}
-nav[hidden]{display:none!important}
+nav[hidden]{display:none!important}#navp{--mo-pill:color-mix(in srgb,var(--ink) 12%,transparent);--mo-br:28px;background:linear-gradient(var(--card),var(--card)),var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#app{overflow-x:clip}
 /* v39: easier to read and tap */
 .sheet>div{background-color:var(--bg)!important}
 .mstrip{display:grid!important;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -287,20 +287,20 @@ input:focus,textarea:focus,select:focus{border-color:var(--hint);outline:0}
 .cn{overflow:hidden}
 .cn>*:not(.cnbg){position:relative;z-index:1}
 .cnbg{position:absolute;inset:0;pointer-events:none;z-index:0}
-.cnbg .glow{position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hint) 32%,transparent),transparent 66%);animation:breathe 6s ease-in-out infinite}
+.cnbg .glow{position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--hint) 32%,transparent),transparent 66%);animation:breathe 6s ease-in-out 3 both}
 @keyframes breathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.15);opacity:.95}}
 .cons{position:absolute;right:12px;top:34px;width:104px;opacity:.4}
 .cons line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:0}
 #app[data-anim="1"] .cons line{animation:draw 1.8s .5s ease both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.cons circle{fill:var(--ink);transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out infinite}
+.cons circle{fill:var(--ink);transform-box:fill-box;transform-origin:center;animation:twinkle 3.2s ease-in-out 3 both}
 @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
-.wv{position:absolute;left:0;bottom:0;width:200%;height:26px;animation:drift 12s linear infinite}
+.wv{position:absolute;left:0;bottom:0;width:200%;height:26px;animation:drift 12s linear 2}
 .wv.b{bottom:-8px;opacity:.6;animation-duration:19s;animation-direction:reverse}
 @keyframes drift{to{transform:translateX(-50%)}}
 .wv path{fill:none;stroke:var(--ink);stroke-opacity:.16;stroke-width:1.4;vector-effect:non-scaling-stroke}
-.cglyph{display:inline-block;transform-origin:50% 60%;animation:sway 5s ease-in-out infinite}
-@keyframes sway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+.cglyph{display:inline-block;transform-origin:50% 60%;animation:sway 5s ease-in-out 3}
+@keyframes sway{0%,50%,100%{transform:none}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 #app[data-anim="1"] .cl{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.25s + var(--i)*.12s)}
 /* motion */
 *{-webkit-tap-highlight-color:transparent}
@@ -357,7 +357,7 @@ table.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}tabl
 @media (prefers-color-scheme:dark){[data-t=auto]{--gl-fill2:rgba(255,255,255,.085)}}
 @media (prefers-color-scheme:light){[data-t=auto]{--gl-fill2:rgba(255,255,255,.58)}}
 /* moving bits stop while you scroll and when the app is in the background */
-html.scrolling *,html.scrolling *::before,html.scrolling *::after,html.bg *{animation-play-state:paused!important}
+html.bg *,html.bg *::before,html.bg *::after{animation-play-state:paused!important}
 .card,.menu button,details.card{contain:layout paint}
 .glow,.wv{will-change:transform}
 </style>
@@ -372,6 +372,7 @@ html.scrolling *,html.scrolling *::before,html.scrolling *::after,html.bg *{anim
 <div id="backdrop" aria-hidden="true"></div>
 <div id="sheet"></div>
 
+<script src="js/net.js"></script>
 <script src="js/motion.js"></script>
 <script>
 // ===================== SKY MATH (runs on the phone, no internet) =====================
@@ -496,7 +497,7 @@ function parseSMS(raw){const t=nd(raw);let m,amt=null;
 // ===================== VIEWS =====================
 const AR={Today:'اليوم',Manifest:'التجلّي',Planner:'المخطط',Sky:'السماء',Content:'المحتوى',Money:'المال',Exam:'الاختبار'};
 const TABS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],['manifest','Manifest','<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'],['plan','Planner','<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>'],['sky','Sky','<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>'],['money','Money','<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.2 1.2-2 2.5-2s2.5.8 2.5 2-1 1.7-2.5 2-2.5.8-2.5 2 1.2 2 2.5 2 2.5-.8 2.5-2"/>']];
-function renderNav(){const G=FX.plain?null:window.PlannerGlass,n=document.getElementById('nav'),p=document.getElementById('navp');if(G){p.hidden=true;n.hidden=false;G.nav(n,TABS.map(t=>({value:t[0],label:S.rtl?AR[t[1]]:t[1],icon:t[2]})),tab,v=>A.tab(v));return}n.hidden=true;p.hidden=false;p.innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" data-act="tab" data-v="${t[0]}"><svg viewBox="0 0 24 24">${t[2]}</svg>${S.rtl?AR[t[1]]:t[1]}</button>`).join('')}
+function renderNav(){const G=FX.plain||MO.light()?null:window.PlannerGlass,n=document.getElementById('nav'),p=document.getElementById('navp'),lb=t=>S.rtl?AR[t[1]]:t[1];if(G){p.hidden=true;n.hidden=false;G.nav(n,TABS.map(t=>({value:t[0],label:lb(t),icon:t[2]})),tab,v=>A.tab(v));return}n.hidden=true;p.hidden=false;MO.nav(p,TABS.map(t=>({v:t[0],label:lb(t),icon:t[2]})),tab,'data-act')}
 function moonStrip(){const m=moonInfo(Date.now()),rn=retroNow().filter(x=>x.r);
  return`<div class="card gl gold hero"><div class="row"><div>${moonSVG(m.f,74)}</div><div class="sp"><div class="lbl" style="margin:0">Moon</div><div style="font:italic 600 21px 'Crimson Pro'">${m.name}</div><div class="sub" style="margin:0">${Math.round(m.ill*100)}% lit</div></div></div><div style="margin-top:10px">${rn.length?rn.map(x=>`<span class="pill r">${PL[x.p][0]} ℞ until ${x.end?fmt(x.end):'—'}</span>`).join(''):'<span class="pill">No planets retrograde</span>'}</div>${rn.some(x=>x.p==='mercury')?'<div class="sub" style="margin:8px 0 0">Mercury retrograde: double-check messages, plans and tech. Go a little slower.</div>':''}</div>`}
 function tarotBlock(){const isToday=cur===TODAY,pulled=S.tarot[cur];
@@ -578,7 +579,7 @@ function settings(){try{if(GD.on()||GD.cid())GD.load().catch(()=>{})}catch(e){}r
  <span class="lbl">Backup file</span><div class="help">An extra copy outside the cloud. Save it to Files or iCloud Drive. Last saved: ${S.lastExport?new Date(S.lastExport).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'never'}.</div><button class="btn sm" data-act="safeExport" style="margin:8px 8px 0 0">Export a backup file</button><button class="btn alt sm" data-act="safeImport" style="margin-top:8px">Import a backup file…</button><input type="file" id="impf" accept="application/json,.json" hidden>${SAFE.ls('undoAt')?`<div class="help" style="margin-top:8px">A safety copy from ${SAFE.ago(+SAFE.ls('undoAt'))} is kept. <a href="#" data-act="safeUndo">Undo the last restore</a></div>`:''}
  ${CHAT.settings()}
  <span class="lbl">Widget code</span><div class="help" style="user-select:text;-webkit-user-select:text;word-break:break-all">${PN.url()?PN.tok():'Set the Worker address under Notifications first.'}</div><span class="lbl">Use the same Worker and code on this device</span><div class="help">To keep this planner in step with another copy of it (for example Safari and the Home Screen icon), enter the same address and code here on both.</div><input id="cwurl" placeholder="Worker address" value="${esc(PN.url())}" style="margin-top:6px"><input id="cwcode" placeholder="Widget code (24–64 letters/numbers)" value="${esc(PN.url()?PN.tok():'')}" style="margin-top:6px"><button class="btn sm" data-act="cwConnect" style="margin-top:8px">Save and sync</button>
- <span class="lbl">App version</span><div class="help">v34 · pick your AI (Gemini or Groq), new icon, iPad layout, Year in moods, welcome screen, looks and designs</div><span class="lbl">Notifications</span>${PN.on()?`<div class="help" id="pnmsg">On: a nudge each morning, afternoon and evening.</div><button class="btn sm" data-act="pushTest" style="margin-top:8px">Send test notification</button> <button class="btn alt sm" data-act="pushOff" style="margin-top:8px;margin-left:6px">Turn off</button>${REM.settings()}`:`<div class="help" id="pnmsg">Needs your own small free Cloudflare Worker (steps in the chat). Your Worker keeps a copy of your saved Content (links, notes, posts; no photos) and your reminder times. Notifications never include your journal. If you turn on cloud save, everything (journal included) is kept in your own Worker's private storage. Tarot and coach questions go through your Worker to the AI only when you ask.</div><input id="pnurl" placeholder="Worker address (https://…workers.dev)" value="${esc(PN.url())}" style="margin-top:8px"><button class="btn sm" data-act="pushOn" style="margin-top:8px">Turn on notifications</button>`}
+ <span class="lbl">App version</span><div class="help">v42. With no internet everything works except the AI, today’s live horoscope and cloud save. Those carry on when you are back online.</div><span class="lbl">Notifications</span>${PN.on()?`<div class="help" id="pnmsg">On: a nudge each morning, afternoon and evening.</div><button class="btn sm" data-act="pushTest" style="margin-top:8px">Send test notification</button> <button class="btn alt sm" data-act="pushOff" style="margin-top:8px;margin-left:6px">Turn off</button>${REM.settings()}`:`<div class="help" id="pnmsg">Needs your own small free Cloudflare Worker (steps in the chat). Your Worker keeps a copy of your saved Content (links, notes, posts; no photos) and your reminder times. Notifications never include your journal. If you turn on cloud save, everything (journal included) is kept in your own Worker's private storage. Tarot and coach questions go through your Worker to the AI only when you ask.</div><input id="pnurl" placeholder="Worker address (https://…workers.dev)" value="${esc(PN.url())}" style="margin-top:8px"><button class="btn sm" data-act="pushOn" style="margin-top:8px">Turn on notifications</button>`}
 </div></div>`}
 
 // ===================== ENGINE =====================
@@ -823,9 +824,9 @@ FX.apply();FX.probe();
 <script src="js/welcome.js"></script>
 <script src="js/ipad.js"></script>
 <script src="js/aipick.js"></script>
-<script>/* v29 smooth: pause animations during scroll */(()=>{let t=0;const h=document.documentElement;addEventListener('scroll',()=>{if(!t)h.classList.add('scrolling');clearTimeout(t);t=setTimeout(()=>{h.classList.remove('scrolling');t=0},140)},{passive:true});document.addEventListener('visibilitychange',()=>h.classList.toggle('bg',document.hidden))})()</script>
+<script>/* decorations play a few times and then rest; nothing moves while the app is in the background */document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('bg',document.hidden))</script>
 <script>['theme','skin','design','skinDay','skinNight','skinPairT'].forEach(n=>{const f=A[n];if(f)A[n]=(...a)=>MO.wash(()=>f(...a))});['rtl','rev','fx'].forEach(n=>{const f=A[n];A[n]=(...a)=>MO.still(()=>f(...a))});
-MO.setup({off:()=>S.fx==='plain'});
+MO.setup({off:()=>S.fx==='plain',bar:()=>S.fx==='glass'?'glass':S.fx==='plain'?'light':'auto',key:KEY+'.bar',redraw:()=>renderNav()});
 render();setTimeout(()=>{try{PN.snapClear()}catch(e){}},4000)</script>
 <script>addEventListener('glass:ready',()=>{renderNav();if(!FX.plain)PlannerGlass.scan(app)});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme())</script>
 <script src="glass/dist/glass.js" defer></script>
@@ -848,5 +849,8 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){(()=>{
   if(r.installing||r.waiting||due){force=true;if(due)go();return'new'}return'latest'}catch(e){return'offline'}};
 })()}
 </script>
+<script>/* if part of the code did not load, open once more by itself instead of staying empty */
+(()=>{let ok=false;try{ok=typeof A==='object'&&typeof MO==='object'&&document.getElementById('app').children.length>0}catch(e){}
+ try{const n=+sessionStorage.getItem('bpagain')||0;if(ok)sessionStorage.removeItem('bpagain');else if(n<2){sessionStorage.setItem('bpagain',n+1);setTimeout(()=>location.reload(),500)}}catch(e){}})()</script>
 </body>
 </html>

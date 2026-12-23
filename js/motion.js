@@ -65,8 +65,9 @@ const MO=(()=>{
  function run(el){const k=el.dataset.mk;try{last.set(k,RUN[el.dataset.mo](el,last.get(k)))}catch(e){last.delete(k)}}
  function scan(root){const L=(root||document).querySelectorAll('[data-mo]:not([data-md])');if(L.length){
    const quiet=off()||document.hidden,H=innerHeight,go=[],wait=[];
-   L.forEach(el=>{el.dataset.md='1';const k=el.dataset.mk;if(quiet){last.set(k,el.dataset.mo==='b'?undefined:val(el));return}
-    if(el.dataset.mo!=='b'&&last.has(k)&&last.get(k)===val(el))return;const r=el.getBoundingClientRect();(r.top<H&&r.bottom>0&&r.width?go:wait).push(el)});
+   const A=[...L].filter(el=>{const k=el.dataset.mk;if(quiet){last.set(k,el.dataset.mo==='b'?undefined:val(el));return false}
+    return el.dataset.mo==='b'||!last.has(k)||last.get(k)!==val(el)}),R=A.map(el=>el.getBoundingClientRect());L.forEach(el=>{el.dataset.md='1'});
+   A.forEach((el,i)=>{const r=R[i];(r.top<H&&r.bottom>0&&r.width?go:wait).push(el)});
    go.forEach(run);if(wait.length){if(!io&&'IntersectionObserver'in window)io=new IntersectionObserver(E=>E.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);if(e.target.isConnected&&!off())run(e.target)}}));if(io)wait.forEach(el=>io.observe(el))}}
   popped()}
  /* a little pop on the thing you just switched on */
@@ -97,7 +98,28 @@ const MO=(()=>{
  const forget=(...p)=>{for(const k of [...last.keys()])if(p.some(x=>k.startsWith(x)))last.delete(k)};
  const pop=el=>{if(el&&!off())an(el,[{transform:'scale(.9)'},{transform:'scale(1.05)',offset:.55},{transform:'none'}],{duration:380,easing:'ease-out'})};
 
+ /* ---- bottom bar ----
+    The glass bar is drawn by the graphics chip and is by far the heaviest thing on screen. This watches real frames on this
+    phone: in Low Power Mode, or when changing tabs drops frames twice, the light bar takes over (a plain bar whose
+    marker slides). Your choice in Settings always wins. */
+ let barMode=()=>'auto',barKey='mo.bar',barDraw=()=>{},strikes=0,base=0,seeing=false;
+ const until=v=>{try{if(v!==undefined)localStorage.setItem(barKey,String(v));return+(localStorage.getItem(barKey)||0)}catch(e){return 0}};
+ const light=()=>{const m=barMode();return m==='light'||off()||(m!=='glass'&&until()>Date.now())};
+ const frames=(ms,cb)=>{let t0=0,l=0;const d=[];const f=t=>{if(document.hidden){cb([]);return}if(!t0)t0=t;else d.push(t-l);l=t;if(t-t0<ms)requestAnimationFrame(f);else cb(d)};requestAnimationFrame(f)};
+ const lighten=h=>{until(Date.now()+h*36e5);strikes=0;barDraw()};
+ const watch=()=>{if(!window.requestAnimationFrame)return;
+  setTimeout(()=>{if(!light()&&barMode()==='auto')frames(700,d=>{if(d.length<8)return;d.sort((a,b)=>a-b);base=d[d.length>>1];if(base>26)lighten(12)})},3000);
+  addEventListener('click',e=>{if(seeing||!base||barMode()!=='auto'||light()||!e.target.closest||!e.target.closest('nav.glass'))return;seeing=true;
+   setTimeout(()=>frames(750,d=>{seeing=false;if(d.length<4)return;const all=d.reduce((a,b)=>a+b,0),late=d.filter(x=>x>base*1.9).reduce((a,b)=>a+b,0);if(late/all>.3){if(++strikes>1)lighten(24*14)}else strikes=0}),120)},true)};
+ function nav(el,tabs,cur,attr){const i=Math.max(0,tabs.findIndex(t=>t.v===cur)),sig=tabs.map(t=>t.v+t.label).join('|');
+  if(el.dataset.sig!==sig){el.dataset.sig=sig;el.classList.add('mo-nav');el.style.setProperty('--n',tabs.length);
+   el.innerHTML='<i aria-hidden="true"></i>'+tabs.map(t=>`<button ${attr}="tab" data-v="${esc(t.v)}" aria-label="${esc(t.label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${esc(t.label)}</span></button>`).join('')}
+  el.style.setProperty('--i',i);el.querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('on',k===i);if(k===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+
  const css=document.createElement('style');css.textContent=`
+.mo-nav{position:fixed;isolation:isolate}.mo-nav>i{position:absolute;z-index:-1;top:6px;height:52px;left:6px;width:calc((100% - 12px)/var(--n));border-radius:var(--mo-br,22px);background:var(--mo-pill);transform:translateX(calc(var(--i)*100%));transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
+[dir=rtl] .mo-nav>i{left:auto;right:6px;transform:translateX(calc(var(--i)*-100%))}
+.mo-nav>button,.mo-nav>button.on{background:none!important;box-shadow:none!important}.mo-nav>button::after{display:none!important}
 .mo-n{font-variant-numeric:tabular-nums;display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
 .mo-n>span{display:inline-block;white-space:pre}.mo-d{position:relative}mo-w,mo-o{display:inline-block}mo-o{position:absolute;left:0;top:0}
 .mo-t{position:relative;display:block}.mo-t .mo-new,.mo-t .mo-old{display:block}.mo-t .mo-old{position:absolute;inset:0;pointer-events:none}
@@ -114,9 +136,9 @@ const MO=(()=>{
 .mo-sw{display:inline-block}
 html.mo-wash::view-transition-old(root){animation:none;z-index:0}html.mo-wash::view-transition-new(root){animation:mowash .62s cubic-bezier(.4,0,.2,1) both;z-index:1;mix-blend-mode:normal}
 @keyframes mowash{from{clip-path:circle(0 at var(--wx) var(--wy))}to{clip-path:circle(var(--wr) at var(--wx) var(--wy))}}
-@media (prefers-reduced-motion:reduce){.mo-seg i::after,.mo-dial line,.mo-bar i{transition:none!important}}`;
+@media (prefers-reduced-motion:reduce){.mo-seg i::after,.mo-dial line,.mo-bar i,.mo-nav>i{transition:none!important}}`;
  document.head.appendChild(css);
- return{num,text,seg,dial,bars,stars,scan,flip,swap,still,wash,set,setDial,pop,forget,off,get btn(){return click&&performance.now()-click.t<3000?click.el:null},setup(o){offFn=o.off||offFn;
+ return{nav,light,num,text,seg,dial,bars,stars,scan,flip,swap,still,wash,set,setDial,pop,forget,off,get btn(){return click&&performance.now()-click.t<3000?click.el:null},setup(o){offFn=o.off||offFn;barMode=o.bar||barMode;barKey=o.key||barKey;barDraw=o.redraw||barDraw;watch();
   /* redraws of any part of the page are picked up here, before they are shown */
   new MutationObserver(()=>scan()).observe(document.body,{childList:true,subtree:true});scan()}};
 })();

@@ -12,7 +12,7 @@ const CS={
  url(){try{return String(CS.cfg.url()||'').trim().replace(/\/+$/,'')}catch(e){return''}},
  on(){return!!CS.url()},
  ok(){return CS.on()&&!!SAFE.ls('csat')},
- t:0,first:0,last:'',busy:false,again:false,conflict:null,err:'',
+ t:0,first:0,tries:0,rt:0,last:'',busy:false,again:false,conflict:null,err:'',
  seen(){return+(SAFE.ls('csseen')||0)},
  refresh(){try{if(typeof tab!=='undefined'&&tab===CS.cfg.home)render(1)}catch(e){}const m=document.getElementById('csmsg');if(m)m.textContent=CS.line()},
  sched(){if(!CS.on())return;const now=Date.now();if(!CS.first)CS.first=now;clearTimeout(CS.t);CS.t=setTimeout(CS.flush,Math.max(0,Math.min(10000,CS.first+60000-now)))},
@@ -30,9 +30,9 @@ const CS={
    if(r.status===404||r.status===405)throw new Error(CS.tx('your Worker needs the new code (steps in the chat)','الـ Worker يحتاج الكود الجديد (الخطوات في الشات)'));
    if(r.status===413)throw new Error(CS.tx('too big for the cloud. Save a backup file instead','كبير على السحابة. احفظ ملف نسخة بداله'));
    if(!r.ok)throw new Error(CS.tx('your Worker said ','الـ Worker رد بـ ')+r.status);
-   const j=await r.json();CS.last=body;CS.err='';CS.conflict=null;SAFE.ls('csseen',String(j.at));SAFE.ls('csat',String(j.at));
+   const j=await r.json();CS.last=body;CS.err='';CS.tries=0;CS.conflict=null;SAFE.ls('csseen',String(j.at));SAFE.ls('csat',String(j.at));
    if(manual)SAFE.toast(CS.tx('Saved to the cloud ✓','انحفظ في السحابة ✓'),'success');CS.refresh()}
-  catch(e){CS.err=(e&&e.message)||'failed';if(manual)SAFE.toast(CS.tx('Could not save: ','ما قدرنا نحفظ: ')+CS.err,'error');CS.refresh()}
+  catch(e){CS.err=(e&&e.message)||'failed';CS.again=false;CS.tries=Math.min(10,CS.tries+1);clearTimeout(CS.rt);CS.rt=setTimeout(()=>CS.sched(),CS.tries*30000);if(manual)SAFE.toast(CS.tx('Could not save: ','ما قدرنا نحفظ: ')+CS.err,'error');CS.refresh()}
   finally{CS.busy=false;if(CS.again){CS.again=false;CS.sched()}}},
  async get(code,day){const r=await fetch(CS.url()+'/save/'+code+(day?'/day/'+day:''),{cache:'no-store'});
   if(r.status===404){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error==='none'?CS.tx('no cloud copy for that code yet','ما فيه نسخة بهالكود للحين'):CS.tx('your Worker needs the new code (steps in the chat)','الـ Worker يحتاج الكود الجديد'))}
@@ -80,7 +80,7 @@ Object.assign(A,{
  csUrl(){const v=((document.getElementById('csurl')||{}).value||'').trim().replace(/\/+$/,'');if(!/^https:\/\/[^\s/]+\.workers\.dev$/.test(v)){SAFE.toast(CS.tx('That does not look like a Worker link (…workers.dev)','هذا مو رابط Worker (…workers.dev)'),'error');return}
   CS.cfg.setUrl(v);CS.last='';SAFE.toast('✓','success');try{document.getElementById('sheet').innerHTML=settings()}catch(e){}CS.sched()}
 });
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CS.flush()});
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')CS.flush();else CS.sched()});
 addEventListener('pagehide',()=>CS.flush());
 addEventListener('online',()=>CS.sched());
 setTimeout(()=>CS.sched(),3000);
