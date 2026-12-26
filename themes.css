@@ -131,18 +131,15 @@ html[data-design=paper] .wgo,html[data-design=clean] .wgo{border-radius:10px}
  #side button svg{width:20px;height:20px;flex:none}
  #side button.on{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
  #side .sset{margin-top:auto}
- body{padding-left:240px}
+ body{padding-left:240px;padding-top:0}
  .top{display:none!important}
  main{padding-top:calc(env(safe-area-inset-top) + 20px)!important}
  main{max-width:1060px!important;padding-left:28px!important;padding-right:28px!important;padding-bottom:40px!important}
- #app[data-tab=today]{columns:2;column-gap:22px}
- #app[data-tab=today]>*{break-inside:avoid}
- #app[data-tab=today]>h3{break-after:avoid;margin-top:6px}
-  #app[data-tab=today]>:first-child,#app[data-tab=today]>.bkst,#app[data-tab=today]>.row,#app[data-tab=today]>.wg{column-span:all}
- #app[data-tab=today]>.card{margin:0 0 16px;display:inline-block;width:100%}
+ /* the clock and battery stay readable while the page moves under them */
+ body::after{content:"";position:fixed;z-index:6;top:0;left:240px;right:0;height:calc(env(safe-area-inset-top) + 4px);background:color-mix(in srgb,var(--base,var(--bg)) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);pointer-events:none;opacity:0;transition:opacity .2s}
+ html.scr body::after{opacity:1}
  #welcome{padding-left:280px}
 }
-@media (min-width:1000px) and (orientation:portrait){#app[data-tab=today]{columns:2}}
 /* Clean Desk: navy side menu like a desk planner */
 @media (min-width:1000px){
  html[data-skin=desk] #side{background:#1d2945;border-right:0}
@@ -150,8 +147,10 @@ html[data-design=paper] .wgo,html[data-design=clean] .wgo{border-radius:10px}
  html[data-skin=desk] #side button.on{background:#dceafd;color:#1d2945}
  html[data-skin=desk] #side .sbrand b{color:#fff}html[data-skin=desk] #side .sbrand small{color:#8e9bbb}
 }
-/* iPad portrait 768–999: one wide column, bigger tap targets */
-@media (min-width:768px) and (max-width:999px){main{max-width:720px!important}}
+/* two real columns, laid out by js/ipad.js */
+.pad2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;align-items:start}.padc{min-width:0}
+@media (max-width:759px){.pad2{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:760px) and (max-width:999px){main{max-width:860px!important}}
 
 /* ================= Year in moods ================= */
 .ygrid .yy{font:400 30px/1 'Crimson Pro',serif;color:var(--accent)}
